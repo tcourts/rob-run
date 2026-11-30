@@ -1,0 +1,19 @@
+{
+ "_note": "In-raid sightings Tim confirmed. id -> store types. These are merged into the item sources by keep.py.",
+ "items": {
+  "burner_1": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "date": "2026-11-29",
+   "note": "found in raid"
+  },
+  "lighter_1": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "date": "2026-11-29",
+   "note": "found in raid"
+  }
+ }
+}

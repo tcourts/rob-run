@@ -1,0 +1,358 @@
+<title>Rob Run Loot Curve</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: control rail on the left, two stacked charts and a strategy table on the right; stacks on phones. */
+:root{
+  --bg:#f3f4f1; --panel:#ffffff; --fg:#1d2329; --muted:#5f6a73; --line:#d9ddd8;
+  --loot:#b8860b; --band:rgba(184,134,11,.16); --band2:rgba(184,134,11,.30);
+  --risk:#2f6db5; --key:#1f8a84; --dead:#b5402f; --good:#2e7d4f;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181c; --panel:#1c2227; --fg:#e7eaec; --muted:#97a2ab; --line:#2f373e;
+  --loot:#e3b341; --band:rgba(227,179,65,.14); --band2:rgba(227,179,65,.28);
+  --risk:#6fa8ee; --key:#4cc3b9; --dead:#ec7a66; --good:#5cc187; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181c; --panel:#1c2227; --fg:#e7eaec; --muted:#97a2ab; --line:#2f373e;
+  --loot:#e3b341; --band:rgba(227,179,65,.14); --band2:rgba(227,179,65,.28);
+  --risk:#6fa8ee; --key:#4cc3b9; --dead:#ec7a66; --good:#5cc187; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:1.9rem;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.1rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:4px 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.main{display:flex;flex-direction:column;gap:20px;min-width:0}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}
+legend{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;font-weight:600}
+label{display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--loot)}
+select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.tag{display:inline-block;font-size:.66rem;padding:1px 6px;border-radius:99px;border:1px solid var(--dead);color:var(--dead);margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.06em}
+.tag.tim{border-color:var(--good);color:var(--good)}
+.note{font-size:.8rem;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{border-left:3px solid var(--loot);padding:2px 0 2px 10px}
+.kpi b{display:block;font-family:var(--mono);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono)}
+tr.best td{color:var(--good);font-weight:600}
+tr.best td:first-child::after{content:" best $/hr";font-family:var(--body);font-size:.7rem;font-weight:600}
+ul.assume{margin:6px 0 0;padding-left:18px;font-size:.86rem}
+ul.assume li{margin:3px 0}
+button{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--risk);outline-offset:2px}
+td.win{color:var(--good);font-weight:600}
+td.win::after{content:" best";font-family:var(--body);font-size:.7rem}
+</style>
+
+<div class="wrap">
+  <h1>Rob Run Loot Curve</h1>
+  <p class="sub">A synthetic raid: loot a building for about 2 minutes, move for about 1 minute, repeat up to 6 times. Each building pays $10k to $45k (normal, mean $18k). Some buildings drop a key that boosts the next building by $25k to $125k. Mid-raid you can cash out at the fence for +35%, or +50% once you've looted 5 buildings. If you die, you lose everything you're carrying. Green tags are Tim's numbers; red tags are placeholders to replace.</p>
+
+  <div class="grid">
+    <aside class="panel" aria-label="Model inputs">
+      <fieldset>
+        <legend>Goal</legend>
+        <label>Pick the best plan by
+          <select id="obj"><option value="raid">Most loot brought out per raid</option><option value="hour">Most money per hour of play</option></select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Raid timing</legend>
+        <label><span class="row"><span>Loot time per building <span class="tag tim">Tim</span></span><output id="o_loot"></output></span><input id="loot" type="range" min="0.5" max="6" step="0.25" value="2"></label>
+        <label><span class="row"><span>Travel between buildings <span class="tag tim">Tim</span></span><output id="o_travel"></output></span><input id="travel" type="range" min="0.25" max="5" step="0.25" value="1"></label>
+        <label><span class="row"><span>Extract after last building <span class="tag">guess</span></span><output id="o_extract"></output></span><input id="extract" type="range" min="0" max="6" step="0.25" value="1"></label>
+        <label><span class="row"><span>Overhead per raid (queue, load-in) <span class="tag">guess</span></span><output id="o_over"></output></span><input id="over" type="range" min="0" max="10" step="0.5" value="2"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Loot per building</legend>
+        <label><span class="row"><span>Mean <span class="tag tim">Tim</span></span><output id="o_mu"></output></span><input id="mu" type="range" min="10000" max="45000" step="500" value="18000"></label>
+        <label><span class="row"><span>Spread (std dev) <span class="tag">guess</span></span><output id="o_sd"></output></span><input id="sd" type="range" min="1000" max="15000" step="500" value="6000"></label>
+        <label>Out-of-range draws (loot and keys)
+          <select id="tail"><option value="clip">Clip to the range edges</option><option value="resample">Redraw (truncated normal)</option></select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Keys</legend>
+        <label><span class="row"><span>Chance a building drops a key <span class="tag tim">Tim</span></span><output id="o_keyp"></output></span><input id="keyp" type="range" min="0" max="0.6" step="0.01" value="0.3"></label>
+        <label><span class="row"><span>Key bonus on next building, mean <span class="tag tim">Tim</span></span><output id="o_kmu"></output></span><input id="kmu" type="range" min="25000" max="125000" step="2500" value="75000"></label>
+        <label><span class="row"><span>Key bonus spread (std dev) <span class="tag">guess</span></span><output id="o_ksd"></output></span><input id="ksd" type="range" min="5000" max="50000" step="2500" value="25000"></label>
+        <label>If your last building drops a key
+          <select id="keyrule"><option value="on">Loot one more building to use it</option><option value="off">Extract anyway (key is wasted)</option></select>
+        </label>
+        <p class="note">Your estimate is 20% to 50%, most likely 30%. The "How sure do we need to be?" table below shows results across that range. Bonus is kept within $25k to $125k.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Fence cash-out</legend>
+        <label><span class="row"><span>Cash-out bonus <span class="tag tim">Tim</span></span><output id="o_f1"></output></span><input id="f1" type="range" min="0" max="100" step="1" value="35"></label>
+        <label><span class="row"><span>Bonus once you've looted enough <span class="tag tim">Tim</span></span><output id="o_f2"></output></span><input id="f2" type="range" min="0" max="100" step="1" value="50"></label>
+        <label><span class="row"><span>Buildings needed for the higher bonus <span class="tag tim">Tim</span></span><output id="o_fn"></output></span><input id="fn" type="range" min="1" max="6" step="1" value="5"></label>
+        <label><span class="row"><span>Extra time for a fence visit <span class="tag">guess</span></span><output id="o_fm"></output></span><input id="fm" type="range" min="0" max="5" step="0.25" value="1"></label>
+        <p class="note">Cashing out turns everything you carry into cash at the bonus rate, but the cash is still lost if you die. Only extracting secures anything. Extracting with items pays their plain value. A fence visit takes extra time while moving, so it carries the moving death risk.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Death risk <span class="tag">placeholder</span></legend>
+        <label><span class="row"><span>Hazard while looting (per min)</span><output id="o_hl"></output></span><input id="hl" type="range" min="0" max="0.15" step="0.0025" value="0.02"></label>
+        <label><span class="row"><span>Hazard while moving / extracting</span><output id="o_hm"></output></span><input id="hm" type="range" min="0" max="0.15" step="0.0025" value="0.03"></label>
+        <label><span class="row"><span>Kit value lost on death</span><output id="o_kit"></output></span><input id="kit" type="range" min="0" max="30000" step="1000" value="0"></label>
+        <p class="note">Hazard is the chance of dying in any given minute. 0.02 means about a 2% chance per minute. It stays constant through the raid, as you confirmed; only the values are stand-ins.</p>
+      </fieldset>
+      <button id="reset" type="button">Reset to defaults</button>
+    </aside>
+
+    <div class="main">
+      <section class="panel">
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="panel">
+        <h2>When should you stop, and when should you cash out?</h2>
+        <p class="note">For each stopping point, three ways to finish: <b>extract with items</b> at plain value, <b>cash out once</b> at the fence right before extracting, or the <b>best fence timing</b> the model found after trying every combination of fence visits. "Loot brought out" is the average take-home times the chance you extract, minus expected kit loss.</p>
+        <div id="bars"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--muted)"></i>Extract with items</span>
+          <span><i class="sw" style="background:var(--loot)"></i>Cash out once, then extract</span>
+          <span><i class="sw" style="background:var(--key)"></i>Best fence timing</span>
+          <span><i class="sw" style="background:transparent;outline:2px solid var(--good)"></i>Best overall</span>
+        </div>
+        <div class="tbl"><table id="tbl"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Item value over the raid</h2>
+        <p class="note">What you're carrying in items before any cash-out, keys included. Each step is a building finished. Bands come from 4,000 simulated raids, assuming you live. The tall top of the band is the raids where a key paid off. The blue line is what that inventory is worth after accounting for the chance you're already dead.</p>
+        <div id="curve"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--band)"></i>10th–90th percentile</span>
+          <span><i class="sw" style="background:var(--band2)"></i>25th–75th</span>
+          <span><i class="sw" style="background:var(--loot)"></i>Median</span>
+          <span><i class="sw" style="background:var(--risk)"></i>Risk-adjusted expected value</span>
+          <span><i class="sw" style="background:var(--dead)"></i>Chance still alive (right axis)</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>How sure do we need to be?</h2>
+        <p class="note">The best plan rerun at the low, likely and high end of your key-chance estimate, plus a world with no keys. Everything else stays as set on the left.</p>
+        <div class="tbl"><table id="sens"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Assumptions</h2>
+        <ul class="assume">
+          <li>Loot is credited when a building is finished, not gradually while you search it.</li>
+          <li>Each building's loot is independent of the others. Time and loot are fixed per building, apart from the random draw.</li>
+          <li>Each building has the same chance to drop a key, independent of other buildings. A key found in a building adds its bonus to the very next building only.</li>
+          <li>Keys don't cost extra time and don't change your risk of dying.</li>
+          <li>The fence pays the bonus on the plain value of everything you carry, key loot included. The higher bonus applies once the buildings you've looted this raid reach the threshold. Extracting with items pays their plain value. Each fence visit adds the extra time you set, at the moving death risk.</li>
+          <li>Dying is a total loss: items, fenced cash and kit. Only extracting secures loot (confirmed by Tim). Inventory space is not modelled yet; once it is, early fence visits may pay off to free up space.</li>
+          <li>Dying is independent of how much you're carrying. The hazard is constant within each phase (looting vs moving), so survival follows an exponential curve.</li>
+          <li>The extract leg, overhead, fence trip time, both spreads and both hazards are placeholders. Swap in real numbers when you have them and every chart updates.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const MAXB=6, SIMS=4000, LITE=1500, LO=10000, HI=45000, KLO=25000, KHI=125000;
+const ids=["loot","travel","extract","over","mu","sd","keyp","kmu","ksd","f1","f2","fn","fm","hl","hm","kit"];
+const sels=["obj","tail","keyrule"];
+const $=id=>document.getElementById(id);
+const defaults={}; ids.concat(sels).forEach(i=>defaults[i]=$(i).value);
+const money=v=>(v<0?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString();
+const kmoney=v=>(v<0?"−":"")+"$"+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(Math.abs(v)>=100000?0:1)+"k":Math.round(Math.abs(v)));
+const rate=v=>(+v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+"/min";
+const pct=v=>Math.round(v*100)+"%";
+const fmt={loot:v=>v+" min",travel:v=>v+" min",extract:v=>v+" min",over:v=>v+" min",fm:v=>v+" min",mu:money,sd:money,kit:money,
+  keyp:pct,kmu:money,ksd:money,f1:v=>"+"+v+"%",f2:v=>"+"+v+"%",fn:v=>v+" building"+(v>1?"s":""),hl:rate,hm:rate};
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function draw(r,mu,sd,tail,lo,hi){
+  if(tail==="clip") return Math.min(hi,Math.max(lo,mu+sd*gauss(r)));
+  for(let i=0;i<100;i++){const x=mu+sd*gauss(r);if(x>=lo&&x<=hi)return x;}
+  return Math.min(hi,Math.max(lo,mu));
+}
+function q(sorted,p){const i=(sorted.length-1)*p,a=Math.floor(i),b=Math.ceil(i);return sorted[a]+(sorted[b]-sorted[a])*(i-a);}
+function read(){const p={};ids.forEach(i=>p[i]=+$(i).value);sels.forEach(i=>p[i]=$(i).value);p.safe="lost";return p;}
+let OBJ="raid";
+const score=r=>OBJ==="hour"?r.evHr:r.ev;
+const fmtScore=v=>OBJ==="hour"?money(v)+"/hr":money(v)+"/raid";
+
+/* Raid geometry for n buildings looted, fence after each building in set F (bitmask, bit k-1 = building k). */
+function geometry(p,n,F){
+  let H=0,t=0,tin=0;const isF=[],Sf=[],mult=[];
+  const seg=(d,h)=>{if(d<=0)return;tin+=h>0?Math.exp(-H)*(1-Math.exp(-h*d))/h:Math.exp(-H)*d;H+=h*d;t+=d;};
+  for(let k=1;k<=n;k++){
+    seg(p.loot,p.hl);
+    if(F>>(k-1)&1){seg(p.fm,p.hm);isF[k]=1;Sf[k]=Math.exp(-H);mult[k]=1+(k>=p.fn?p.f2:p.f1)/100;}
+    if(k<n)seg(p.travel,p.hm);
+  }
+  seg(p.extract,p.hm);
+  return{isF,Sf,mult,Sx:Math.exp(-H),tExit:t,tin};
+}
+
+function model(p,lite){
+  const sims=lite?LITE:SIMS, r=rng(1337);
+  const earn=Array.from({length:MAXB+1},()=>new Float64Array(sims));
+  const key=Array.from({length:MAXB+1},()=>new Uint8Array(sims));
+  for(let s=0;s<sims;s++){let held=0;
+    for(let k=1;k<=MAXB;k++){
+      let e=draw(r,p.mu,p.sd,p.tail,LO,HI);
+      if(held)e+=draw(r,p.kmu,p.ksd,p.tail,KLO,KHI);
+      held=r()<p.keyp?1:0;key[k][s]=held;earn[k][s]=e;}}
+  const safe=p.safe==="safe", geoCache={};
+  const geo=(n,F)=>geoCache[n+"|"+F]||(geoCache[n+"|"+F]=geometry(p,n,F));
+  // A schedule for "stop after N": mid-raid fences (mask over buildings 1..N-1) + whether to fence right before extracting.
+  function evaluate(N,mid,end){
+    let ev=0,time=0,take=0,surv=0,ext=0;
+    for(let s=0;s<sims;s++){
+      const n=(p.keyrule==="on"&&N<MAXB&&key[N][s])?N+1:N;
+      const F=mid|(end?1<<(n-1):0), g=geo(n,F);
+      let inv=0,cash=0,e=0,ct=0;
+      for(let k=1;k<=n;k++){inv+=earn[k][s];
+        if(g.isF[k]){const c=inv*g.mult[k];ct+=c;if(safe)e+=c*g.Sf[k];else cash+=c;inv=0;}}
+      e+=(cash+inv)*g.Sx*(safe?0:1)+(safe?inv*g.Sx:0);
+      e-=(1-g.Sx)*p.kit;
+      ev+=e;time+=g.tin+p.over;take+=ct+inv;surv+=g.Sx;ext+=n;
+    }
+    return{ev:ev/sims,evHr:ev/time*60,take:take/sims,surv:surv/sims,avgN:ext/sims,mid,end};
+  }
+  const plans=[];let best=null;
+  for(let N=1;N<=MAXB;N++){
+    const none=evaluate(N,0,0), once=evaluate(N,0,1);let top=once;
+    for(let mid=0;mid<(1<<(N-1));mid++)for(const end of [0,1]){
+      const r2=(mid===0)?(end?once:none):evaluate(N,mid,end);if(score(r2)>score(top))top=r2;}
+    if(score(none)>score(top))top=none;
+    const g=geo(N,0);
+    plans.push({N,tExit:g.tExit,none,once,top});
+    if(!best||score(top)>score(best.r))best={N,r:top};
+  }
+  if(lite)return{best};
+  const cum=[new Float64Array(sims)];
+  for(let k=1;k<=MAXB;k++){const a=new Float64Array(sims);for(let s=0;s<sims;s++)a[s]=cum[k-1][s]+earn[k][s];cum.push(a);}
+  const stats=cum.map(a=>{const s=Array.from(a).sort((x,y)=>x-y);const m=s.reduce((x,y)=>x+y,0)/s.length;
+    return{mean:m,p10:q(s,.1),p25:q(s,.25),p50:q(s,.5),p75:q(s,.75),p90:q(s,.9)};});
+  const cycle=p.loot+p.travel;
+  function H(t){let h=0,x=t;for(let k=0;k<MAXB&&x>0;k++){const a=Math.min(x,p.loot);h+=a*p.hl;x-=a;if(x<=0)break;
+      if(k<MAXB-1){const b=Math.min(x,p.travel);h+=b*p.hm;x-=b;}else{h+=x*p.hm;x=0;}}return h;}
+  return{stats,plans,best,cycle,H,p};
+}
+
+function scheduleName(r,N){
+  const pts=[];for(let k=1;k<N;k++)if(r.mid>>(k-1)&1)pts.push(k);
+  if(!pts.length)return r.end?"cash out before extracting":"extract with items";
+  return "fence after building"+(pts.length>1?"s ":" ")+pts.join(", ")+(r.end?", and again before extracting":", then extract with items");
+}
+const planName=(b,p)=>b.N+" building"+(b.N>1?"s":"")+(p.keyrule==="on"&&b.N<MAXB?" (+1 with a key)":"");
+
+/* ---------- charts ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function niceMax(v){const e=Math.pow(10,Math.floor(Math.log10(v||1)));const f=v/e;return (f<=1?1:f<=1.5?1.5:f<=2?2:f<=2.5?2.5:f<=3?3:f<=4?4:f<=5?5:f<=6?6:f<=8?8:10)*e;}
+
+function curveChart(m){
+  const {stats,p,cycle,H}=m, W=760,Hh=340, L=58,R=48,T=26,B=36;
+  const tEnd=(MAXB-1)*cycle+p.loot+p.extract;
+  const yMax=niceMax(stats[MAXB].p90*1.05);
+  const X=t=>L+(W-L-R)*t/tEnd, Y=v=>T+(Hh-T-B)*(1-v/yMax), Y2=s=>T+(Hh-T-B)*(1-s);
+  const svg=el("svg",{viewBox:`0 0 ${W} ${Hh}`,role:"img","aria-label":"Item value versus raid time"});
+  for(let i=0;i<=5;i++){const v=yMax*i/5;el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)","stroke-width":1},svg);
+    el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},svg).textContent=kmoney(v);
+    el("text",{x:W-R+6,y:Y(v)+4},svg).textContent=Math.round(100*i/5)+"%";}
+  for(let t=0;t<=tEnd+1e-9;t+=Math.max(1,Math.round(tEnd/10))){el("text",{x:X(t),y:Hh-B+16,"text-anchor":"middle"},svg).textContent=t+"m";}
+  el("text",{x:(L+W-R)/2,y:Hh-4,"text-anchor":"middle"},svg).textContent="minutes into raid (no fence visits)";
+  for(let k=0;k<MAXB;k++){const a=k*cycle;el("rect",{x:X(a),y:T,width:X(a+p.loot)-X(a),height:Hh-T-B,fill:"var(--fg)",opacity:.035},svg);
+    el("text",{x:(X(a)+X(a+p.loot))/2,y:T-8,"text-anchor":"middle",opacity:.8},svg).textContent="B"+(k+1);}
+  function stepPath(key){let d="";const pts=[];for(let k=0;k<=MAXB;k++){const t0=k===0?0:(k-1)*cycle+p.loot;const t1=k<MAXB?k*cycle+p.loot:tEnd;pts.push([t0,t1,stats[k][key]]);}
+    pts.forEach(([a,b,v],i)=>{d+=(i?"L":"M")+X(a)+","+Y(v)+"L"+X(b)+","+Y(v);});return{d,pts};}
+  function band(lo,hi,fill){const a=stepPath(hi),b=stepPath(lo);let d=a.d;b.pts.slice().reverse().forEach(([s,e,v])=>{d+="L"+X(e)+","+Y(v)+"L"+X(s)+","+Y(v);});el("path",{d:d+"Z",fill,stroke:"none"},svg);}
+  band("p10","p90","var(--band)");band("p25","p75","var(--band2)");
+  el("path",{d:stepPath("p50").d,fill:"none",stroke:"var(--loot)","stroke-width":2.5},svg);
+  let dr="",ds="";const N=300;
+  for(let i=0;i<=N;i++){const t=tEnd*i/N;let k=0;for(let j=1;j<=MAXB;j++){if(t>=(j-1)*cycle+p.loot)k=j;}
+    const Sv=Math.exp(-H(t));dr+=(i?"L":"M")+X(t)+","+Y(stats[k].mean*Sv);ds+=(i?"L":"M")+X(t)+","+Y2(Sv);}
+  el("path",{d:ds,fill:"none",stroke:"var(--dead)","stroke-width":1.5,"stroke-dasharray":"4 3"},svg);
+  el("path",{d:dr,fill:"none",stroke:"var(--risk)","stroke-width":2.5},svg);
+  const c=$("curve");c.innerHTML="";c.appendChild(svg);
+}
+
+function barChart(m){
+  const {plans,best}=m,W=760,Hh=250,L=58,R=12,T=24,B=34;
+  const vals=plans.flatMap(x=>[score(x.none),score(x.once),score(x.top)]);const mx=niceMax(Math.max(...vals,1)*1.12),mn=Math.min(0,...vals);
+  const span=mx-mn, Y=v=>T+(Hh-T-B)*(mx-v)/span;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${Hh}`,role:"img","aria-label":"Expected result by stopping point and cash-out choice"});
+  for(let i=0;i<=4;i++){const v=mn+span*i/4;el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"},svg);
+    el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},svg).textContent=kmoney(v);}
+  const gw=(W-L-R)/MAXB;
+  plans.forEach((pl,i)=>{
+    const bars=[[pl.none,"var(--muted)"],[pl.once,"var(--loot)"],[pl.top,"var(--key)"]];
+    const w=gw*.24, x0=L+i*gw+(gw-w*3-8)/2;
+    bars.forEach(([r,fill],j)=>{const x=x0+j*(w+4),y0=Y(0),y1=Y(score(r));const isBest=j===2&&best.N===pl.N;
+      el("rect",{x,y:Math.min(y0,y1),width:w,height:Math.max(1,Math.abs(y1-y0)),rx:2,fill:score(r)<0?"var(--dead)":fill,
+        stroke:isBest?"var(--good)":"none","stroke-width":isBest?3:0},svg);
+      if(j!==1)el("text",{x:x+w/2,y:Math.min(y0,y1)-5,"text-anchor":"middle",style:"font-size:9.5px"},svg).textContent=kmoney(score(r));});
+    el("text",{x:L+i*gw+gw/2,y:Hh-B+16,"text-anchor":"middle"},svg).textContent=pl.N+(pl.N===1?" bldg":" bldgs");});
+  el("text",{x:(L+W-R)/2,y:Hh-4,"text-anchor":"middle"},svg).textContent=(OBJ==="hour"?"expected $/hour":"expected loot brought out per raid")+", by stopping point";
+  const c=$("bars");c.innerHTML="";c.appendChild(svg);
+}
+
+function table(m){
+  const lab=OBJ==="hour"?"$/hour":"Loot out / raid";
+  let h=`<thead><tr><th>Stop after</th><th>Chance to extract</th><th>${lab}: items</th><th>${lab}: cash out once</th><th>${lab}: best timing</th><th>Best fence timing</th><th>Take-home if you live</th></tr></thead><tbody>`;
+  m.plans.forEach(pl=>{const isB=m.best.N===pl.N;
+    h+=`<tr><td>${planName(pl,m.p)}</td><td>${(pl.top.surv*100).toFixed(1)}%</td><td>${money(score(pl.none))}</td><td>${money(score(pl.once))}</td>`+
+      `<td class="${isB?"win":""}">${money(score(pl.top))}</td><td style="font-family:var(--body);text-align:left;white-space:normal;min-width:180px">${scheduleName(pl.top,pl.N)}</td><td>${money(pl.top.take)}</td></tr>`;});
+  $("tbl").innerHTML=h+"</tbody>";
+}
+
+function sensitivity(p){
+  const rows=[["No keys",0],["Low (20%)",0.2],["Likely (30%)",0.3],["High (50%)",0.5]];
+  const base=score(model(Object.assign({},p,{keyp:0}),true).best.r);
+  let h=`<thead><tr><th>Key chance</th><th style="text-align:left">Best plan</th><th>${OBJ==="hour"?"Expected $/hour":"Expected loot out / raid"}</th><th>Keys add</th></tr></thead><tbody>`;
+  rows.forEach(([lab,k])=>{const b=model(Object.assign({},p,{keyp:k}),true).best;
+    h+=`<tr><td>${lab}</td><td style="font-family:var(--body);text-align:left;white-space:normal">${planName(b,p)}, ${scheduleName(b.r,b.N)}</td><td>${fmtScore(score(b.r))}</td><td>${k?"+"+fmtScore(score(b.r)-base):"baseline"}</td></tr>`;});
+  $("sens").innerHTML=h+"</tbody>";
+}
+
+function kpis(m){
+  const b=m.best, pl=m.plans[b.N-1];
+  const items=[
+    [planName(b,m.p),"Best stopping point"],
+    [scheduleName(b.r,b.N).replace(/^./,c=>c.toUpperCase()),"Best way to cash out"],
+    [money(b.r.ev),"Expected loot brought out per raid"],
+    [money(b.r.evHr),"Expected $/hour on that plan"],
+    [(b.r.surv*100).toFixed(0)+"%","Chance to extract on that plan"],
+    ["+"+fmtScore(score(b.r)-score(pl.none)),"Fence gain vs extracting with items"]];
+  $("kpis").innerHTML=items.map(([v,s],i)=>`<div class="kpi"><b${i===1?' style="font-size:.95rem;font-family:var(--body)"':""}>${v}</b><span>${s}</span></div>`).join("");
+}
+
+function render(){
+  const p=read();OBJ=p.obj;ids.forEach(i=>$("o_"+i).textContent=fmt[i]($(i).value));
+  const m=model(p);kpis(m);barChart(m);table(m);curveChart(m);sensitivity(p);
+  try{localStorage.setItem("lootcurve2",JSON.stringify(p));}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem("lootcurve2")||"null");if(s){ids.concat(sels).forEach(i=>{if(s[i]!=null)$(i).value=s[i];});}}catch(e){}
+let pending=0;const schedule=()=>{if(pending)return;pending=requestAnimationFrame(()=>{pending=0;render();});};
+ids.forEach(i=>$(i).addEventListener("input",schedule));sels.forEach(i=>$(i).addEventListener("change",render));
+$("reset").addEventListener("click",()=>{ids.concat(sels).forEach(i=>$(i).value=defaults[i]);render();});
+render();
+})();
+</script>

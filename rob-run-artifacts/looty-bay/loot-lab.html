@@ -1,0 +1,417 @@
+<title>Looty Bay Loot Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field notebook for heist routes. Sticky tab strip, one panel at a time, dense tables in scroll boxes. */
+:root{
+  --bg:#eef0f3; --panel:#ffffff; --ink:#1b2230; --muted:#5b6474; --line:#d5dae2;
+  --epic:#7a45d6; --epic-soft:#efe7fc; --gold:#b7791f; --gold-soft:#fbf0dc;
+  --good:#1f8a5b; --warn:#b26b00; --bad:#c23b3b; --chip:#e6e9ee;
+  --f-display:"Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --panel:#1a1f29; --ink:#e4e8ef; --muted:#97a0b0; --line:#2c3341;
+  --epic:#b18cff; --epic-soft:#2a2140; --gold:#e3a94a; --gold-soft:#33291a;
+  --good:#4cc38a; --warn:#e3a13a; --bad:#ef6b6b; --chip:#252b37; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c; --panel:#1a1f29; --ink:#e4e8ef; --muted:#97a0b0; --line:#2c3341;
+  --epic:#b18cff; --epic-soft:#2a2140; --gold:#e3a94a; --gold-soft:#33291a;
+  --good:#4cc38a; --warn:#e3a13a; --bad:#ef6b6b; --chip:#252b37; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+header h1{font-family:var(--f-display);font-weight:700;font-size:1.9rem;letter-spacing:.01em;margin:0;text-wrap:balance}
+header p{color:var(--muted);margin:.25rem 0 0;max-width:68ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);margin:14px 0 20px}
+nav button{font:600 .85rem var(--f-display);letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 12px;border-radius:6px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--epic);border-color:var(--epic);color:#fff}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--epic);outline-offset:2px}
+h2{font-family:var(--f-display);font-size:1.35rem;margin:0 0 .4rem;text-wrap:balance}
+h3{font-family:var(--f-display);font-size:1.05rem;margin:1.4rem 0 .4rem}
+p{max-width:72ch}
+.lede{font-size:1.05rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.stack{display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid2>*{min-width:0}
+.finding{border-left:3px solid var(--epic);padding:2px 0 2px 14px}
+.finding.gold{border-color:var(--gold)} .finding.bad{border-color:var(--bad)}
+.finding b{display:block;font-family:var(--f-display);font-size:1.02rem}
+.chip{display:inline-block;font:500 .72rem var(--f-mono);padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.chip.epic{background:var(--epic-soft);color:var(--epic)} .chip.gold{background:var(--gold-soft);color:var(--gold)}
+.chip.ok{color:var(--good)} .chip.guess{color:var(--warn)} .chip.no{color:var(--bad)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+label{display:grid;gap:3px;font-size:.8rem;color:var(--muted)}
+input,select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+button.act{font:600 .88rem var(--f-body);background:var(--epic);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.ghost{font:500 .82rem var(--f-body);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+.big{font:600 1.6rem var(--f-mono);font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}
+.kpi span{display:block;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.note{font-size:.82rem;color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--epic)}
+.q{counter-increment:q;padding-left:2rem;position:relative}
+.q::before{content:counter(q);position:absolute;left:0;top:0;font:600 .8rem var(--f-mono);width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;background:var(--epic-soft);color:var(--epic)}
+.qs{counter-reset:q;display:grid;gap:12px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Looty Bay Loot Lab</h1>
+  <p>Grouping Looty Bay buildings by drop type to raise duplicate finds, and a route model for expected value per raid (PEV). Data from community wikis as of Nov 2026, plus your own field log.</p>
+</header>
+
+<nav role="tablist" id="tabs">
+  <button role="tab" data-tab="verdict">Verdict</button>
+  <button role="tab" data-tab="groups">POI groups</button>
+  <button role="tab" data-tab="stack">Stack math</button>
+  <button role="tab" data-tab="route">Route PEV</button>
+  <button role="tab" data-tab="log">Field log</button>
+  <button role="tab" data-tab="items">Items &amp; gaps</button>
+</nav>
+
+<!-- VERDICT -->
+<section id="verdict" class="stack" role="tabpanel">
+  <div>
+    <h2>Short answer</h2>
+    <p class="lede">Restricting the loot pool is a real lever in Looty Bay, because the map's loot spots are typed by category and several buildings come in identical twin pairs. Whether it pays off for <em>purples</em> depends on one fact nobody has published: whether Epic items stack. The available price math suggests most Epic valuables take a slot each, which would make value per slot matter more than duplicates.</p>
+  </div>
+  <div class="grid2">
+    <div class="finding"><b>Loot spots are category-typed</b>The interactive map splits loot points into Jewelry (38), Alcohol (39), Figurines (26), Ammo and grenades (19), Substances (19), Medications (16), Equipment (14), Spare parts (12) and Electronics (8). Store type decides which categories you roll. <span class="chip ok">wikily.gg</span></div>
+    <div class="finding"><b>Five Epic crates match five store types</b>Alcohol, Electronics, Equipment, Medications and Spare Parts Crates are all Epic at $40k–50k. That lines up with pharmacies, electronics, equipment stores, gas station and bars. Likely cargo, which goes in your hands, not your bag. <span class="chip guess">inference</span></div>
+    <div class="finding gold"><b>Twin buildings are the cleanest pool restriction</b>Gun Shop E/W, Equipment Store E/W, both Pharmacies, Jewelry E/W, and two Convenience Stores have identical container counts. Running both twins doubles rolls on what is probably the same pool. <span class="chip guess">inference from counts</span></div>
+    <div class="finding bad"><b>Purple stacking is unconfirmed</b>Sell-per-slot figures fit stack 50 for bricks, alcohol and electronics, 10 for powder, 5 for evidence. Epic cards, emblems and discs fit stack 1. Gold Bar is the one high-value item confirmed stackable. <span class="chip no">needs your check</span></div>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">Best guess at the max-PEV route today</h3>
+    <p>Until your log has numbers, rank stops by named high-value drops, container count and camera load:</p>
+    <ol>
+      <li><b>Gun Shop pair (E + W).</b> 4 safes, 12 cabinets, 2 cameras total. Grenade Launcher Shell is Epic at $104k and ammo is the category most likely to stack. Best purple-stacking candidate.</li>
+      <li><b>Loraine Hills cottage loop</b> (three cottages + Elite Cottage). 5 safes, 29 cabinets, only 4 cameras. Highest container count per camera on the map; Epic collectibles (baseball card, emblem) are random container loot.</li>
+      <li><b>Jewelry East</b> for Diamond in Case ($200k, Legendary/Exotic), paired with Jewelry West. Few containers, 4 cameras each, so cut the electrical panel first.</li>
+      <li><b>Bank</b> only with a drill and an exit plan. Gold Bars are the one confirmed stackable high-value item, but the vault triggers a city-wide alert.</li>
+    </ol>
+    <p class="note">On container counts alone, the Route PEV model ranks Gas Station, Reef Hotel and Strip Club highest, because they have the most safes. That ranking uses guessed dollars per container, so treat it as a starting point. Each stop shows whether its value is logged or estimated, and logged visits take over as you add them.</p>
+  </div>
+</section>
+
+<!-- GROUPS -->
+<section id="groups" class="stack" role="tabpanel" hidden>
+  <div>
+    <h2>Buildings grouped by drop type</h2>
+    <p>Container counts are from wikily.gg (17 Nov 2026 update). Drop types are inferred from building type and the map's loot categories; they are not a published loot table. Areas are community labels and may be off.</p>
+  </div>
+  <div><label style="max-width:260px">Show group<select id="gfilter"></select></label></div>
+  <div class="scroll"><table id="gtable"></table></div>
+  <h3>Twin sets (same counts, likely same pool)</h3>
+  <div class="scroll"><table id="twins"></table></div>
+</section>
+
+<!-- STACK MATH -->
+<section id="stack" class="stack" role="tabpanel" hidden>
+  <div>
+    <h2>How much does a smaller pool help?</h2>
+    <p>Say a building group rolls from N equally likely items and you open enough containers to get k items. Fewer distinct items means more duplicates, and duplicates only save space if the item stacks.</p>
+  </div>
+  <div class="panel form">
+    <label>Distinct items in pool (N)<input id="sN" type="number" min="1" value="8"></label>
+    <label>Items you pick up (k)<input id="sK" type="number" min="1" value="12"></label>
+    <label>Stack size<input id="sS" type="number" min="1" value="5"></label>
+    <label>Slots per stack<input id="sF" type="number" min="1" value="1"></label>
+    <label>Bag slots<input id="sB" type="number" min="1" value="24"></label>
+  </div>
+  <div class="kpis" id="skpis"></div>
+  <div class="scroll"><table id="stable"></table></div>
+  <p class="note">The table holds k, stack size and footprint fixed and varies N. Expected slots are exact (binomial count per item, rounded up to whole stacks). Bag default of 24 is the Epic Sports Bag's +24 slots; base bag size is unknown.</p>
+</section>
+
+<!-- ROUTE -->
+<section id="route" class="stack" role="tabpanel" hidden>
+  <div>
+    <h2>Route PEV</h2>
+    <p>Pick stops. PEV per raid = loot value (capped by bag) × chance you get out clean. Stops with a logged visit use your average; the rest use container counts × the per-container guesses below.</p>
+  </div>
+  <div class="kpis" id="rkpis"></div>
+  <div class="scroll"><table id="rtable"></table></div>
+  <details class="panel">
+    <summary style="cursor:pointer;font-weight:600">Assumptions (guesses until your log replaces them)</summary>
+    <div class="form" style="margin-top:12px" id="assume"></div>
+    <p class="note">These dollar and risk values are placeholders I chose, not game data. Fence bonus is your Notoriety bonus (solo start: +35%).</p>
+  </details>
+</section>
+
+<!-- LOG -->
+<section id="log" class="stack" role="tabpanel" hidden>
+  <div>
+    <h2>Field log</h2>
+    <p>Log one building visit at a time. After a few runs this gives real value per visit, the duplicate rate per group, and observed stack sizes, which replace the guesses everywhere else.</p>
+  </div>
+  <div class="panel stack" id="logform">
+    <div class="form">
+      <label>Building<select id="lPoi"></select></label>
+      <label>Minutes inside<input id="lMin" type="number" min="0" step="0.5" value="3"></label>
+      <label>Containers opened<input id="lCont" type="number" min="0" value="6"></label>
+    </div>
+    <div id="lItems" class="stack"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ghost" id="lAdd">Add item row</button>
+      <button class="act" id="lSave">Save visit</button>
+      <span class="note" id="lMsg" role="status"></span>
+    </div>
+  </div>
+  <div class="kpis" id="lkpis"></div>
+  <h3>By building</h3>
+  <div class="scroll"><table id="lagg"></table></div>
+  <h3>Duplicates seen</h3>
+  <div class="scroll"><table id="ldup"></table></div>
+  <h3>Recent visits</h3>
+  <div class="scroll"><table id="lrecent"></table></div>
+</section>
+
+<!-- ITEMS -->
+<section id="items" class="stack" role="tabpanel" hidden>
+  <div>
+    <h2>High-value items and what we don't know</h2>
+    <p>Sell is the base fence/sell price before Notoriety. Slots are inferred from a wiki's per-slot price assuming stack 1. Sources disagree on several tiers; both are shown.</p>
+  </div>
+  <div class="scroll"><table id="itable"></table></div>
+  <h3>Bags</h3>
+  <div class="scroll"><table id="btable"></table></div>
+  <h3>Questions only you can answer in-game</h3>
+  <div class="panel qs">
+    <div class="q"><b>Do Epic items stack?</b> Pick up two of the same purple (e.g. two Eason McKinley Cards). One slot or two? What's the max stack shown?</div>
+    <div class="q"><b>Is Epic the purple tier?</b> No source ties the colour to the name. One look at an item tooltip settles it.</div>
+    <div class="q"><b>Do twin buildings share a pool?</b> Log both Gun Shops and both Pharmacies for a few runs. The duplicate table will show it.</div>
+    <div class="q"><b>Base bag size and slot footprints.</b> How many slots before the Sports Bag, and how many cells do the Platinum Disc, Exotic Tool and Grenade Launcher Shell take?</div>
+    <div class="q"><b>Do category crates go in the bag or in your hands?</b> If Alcohol/Medications/etc. crates are bag items, the pharmacy and gas station rank much higher.</div>
+    <div class="q"><b>Restock timing.</b> How long before a looted building refills? That caps how often the best loop can repeat.</div>
+  </div>
+  <p class="note">Sources: wikily.gg interactive map, robrunwikihub.com items, robrunstash.vercel.app, robrun-wiki.com equipment, gamesfuze.com solo guide, gamerblurb.com loot guide, boostroom.com loot map guide, grindnstrat.com loot guide. metaforge.app and games.gg could not be read.</p>
+</section>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// [name, area, group, safes, cabinets, computers, registers, civilians, cameras, notes]
+const POIS=[
+["Gun Shop East","East","Ammo & weapons",2,6,1,1,0,1,"Grenade Launcher Shell (Epic $104k) is random container loot"],
+["Gun Shop West (Coastal Eagle)","West","Ammo & weapons",2,6,1,1,0,1,"Twin of Gun Shop East"],
+["Police Station","Parkside","Ammo & weapons",3,14,1,0,0,4,"Armory needs ID Card from Evidence barter"],
+["Equipment Store East","East","Equipment & tools",2,5,1,1,0,1,"Exotic Tool (Epic) possible"],
+["Equipment Store West","West","Equipment & tools",2,5,1,1,0,1,"Twin of Equipment East"],
+["Pharmacy (Downtown)","Downtown","Medications",2,7,1,1,0,1,""],
+["Pharmacy (Sunny Beach)","Sunny Beach","Medications",2,7,1,1,0,1,"Twin of Pharmacy Downtown"],
+["Electronics Store (east)","East","Electronics",0,4,0,1,0,2,""],
+["Electronics Store (Sunny Beach)","Sunny Beach","Electronics",1,2,0,1,0,1,""],
+["Gas Station","Downtown","Spare parts",4,9,2,1,0,1,"Most safes of any shop; hidden rooms need keys"],
+["Jewelry Store East","East","Jewelry",0,4,0,1,0,4,"Diamond in Case ($200k) listed here"],
+["Jewelry Store West (Brittany)","West","Jewelry",0,4,0,1,0,4,"Electrical panel kills cameras + alarm"],
+["Grand Hotel","Sunny Beach","Jewelry",2,2,1,2,0,5,"Buletti car needs a Jammer"],
+["Reef Hotel","Sunny Beach","Mixed valuables",3,7,1,1,0,2,"Some rooms need keys"],
+["Seasons Hotel","Sunny Beach","Mixed valuables",1,4,0,1,0,1,""],
+["Ocean Breeze Café","Downtown","Alcohol",1,2,0,2,0,0,""],
+["Rusty Burgers Café","Downtown","Alcohol",1,4,0,2,1,1,""],
+["Strip Club","Downtown","Alcohol",3,7,1,1,0,3,""],
+["Convenience Store (Sunny Beach)","Sunny Beach","General store",2,6,1,1,0,1,"Twin of Northern Downtown"],
+["Convenience Store (Northern Downtown)","Downtown","General store",2,6,1,1,0,1,""],
+["Convenience Store (Central Downtown)","Downtown","General store",1,4,0,1,0,0,""],
+["Cottage (6 cabinets)","Loraine Hills","Collectibles",1,6,0,0,2,1,""],
+["Cottage (exotic plants)","Loraine Hills","Collectibles",2,9,1,0,1,2,""],
+["Cottage (9 cabinets)","Loraine Hills","Collectibles",1,9,1,0,1,1,""],
+["Elite Cottage","Loraine Hills","Collectibles",1,5,0,0,2,0,""],
+["Noble's Mansion","Loraine Hills","Collectibles",1,5,0,0,2,4,""],
+["Art Gallery","Parkside","Art",2,0,1,0,0,4,"BIG EGG #53 ($550k); Glass Cutter or keycard"],
+["Looty Bay Bank","Downtown","Cash & gold",3,0,0,0,0,4,"Gold Bars stack; vault needs Drill, city-wide alert"]
+].map(r=>({name:r[0],area:r[1],group:r[2],safe:r[3],cab:r[4],comp:r[5],reg:r[6],civ:r[7],cam:r[8],note:r[9]}));
+const conts=p=>p.safe+p.cab+p.comp+p.reg;
+
+const ITEMS=[
+["Yacht Key","Exotic / Legendary",2000000,"4 (2×2)","Random container loot","2 sources"],
+["BIG EGG #53","Exotic / Legendary",550000,"4","Art Gallery","2 sources"],
+["WISH Ring","Exotic",320616,"?","?","1 source"],
+["Golden Disc","Exotic",318180,"?","?","1 source"],
+["Diamond in Case","Exotic / Legendary",200000,"1","Jewelry Store East (+2 more)","2 sources"],
+["Grenade Launcher Shell","Legendary / Epic",104000,"~2","Random container loot","2 sources"],
+["Gold Bar","Legendary / Epic",52000,"stacks","Looty Bay Bank","Stackable per robrunwiki.app"],
+["Exotic Tool","Epic",39976,"~2","Random container loot","1 source"],
+["Platinum Disc","Epic",36936,"~2","Random loot","1 source"],
+["Eason McKinley Card","Epic",22556,"1","Random container loot","1 source"],
+["Royal Motors Emblem","Epic",17076,"1","Random container loot","1 source"],
+["Category crates (Alcohol, Electronics, Equipment, Medications, Spare Parts)","Epic",40000,"cargo?","Likely matching store type","1 source"],
+["Jewelry Box","Epic",40000,"?","?","1 source"],
+["Deposit Box Keys","Epic / Legendary",10000,"1","Bank (Black Market pays $100k)","2 sources"],
+["Code Tablet (full)","Epic / Rare",75000,"~2","Empty $2k; fill it first","2 sources"]
+];
+
+const TWINS=[
+["Gun Shop East + West","Ammo & weapons",["Gun Shop East","Gun Shop West (Coastal Eagle)"]],
+["Equipment Store East + West","Equipment & tools",["Equipment Store East","Equipment Store West"]],
+["Pharmacy Downtown + Sunny Beach","Medications",["Pharmacy (Downtown)","Pharmacy (Sunny Beach)"]],
+["Jewelry Store East + West","Jewelry",["Jewelry Store East","Jewelry Store West (Brittany)"]],
+["Convenience Store Sunny Beach + Northern Downtown","General store",["Convenience Store (Sunny Beach)","Convenience Store (Northern Downtown)"]]];
+
+// ---------- tabs ----------
+const tabs=[...document.querySelectorAll("#tabs button")];
+function show(id){
+  if(!document.getElementById(id)) id="verdict";
+  tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"));
+  document.querySelectorAll("section[role=tabpanel]").forEach(s=>s.hidden=s.id!==id);
+}
+tabs.forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.tab}));
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+// ---------- groups ----------
+const groups=[...new Set(POIS.map(p=>p.group))];
+$("#gfilter").innerHTML='<option value="">All groups</option>'+groups.map(g=>`<option>${esc(g)}</option>`).join("");
+function renderGroups(){
+  const f=$("#gfilter").value;
+  const rows=POIS.filter(p=>!f||p.group===f).sort((a,b)=>a.group.localeCompare(b.group)||conts(b)-conts(a));
+  $("#gtable").innerHTML=`<thead><tr><th>Building</th><th>Drop type</th><th>Area</th><th class="n">Safes</th><th class="n">Cab.</th><th class="n">PCs</th><th class="n">Reg.</th><th class="n">Cams</th><th class="n">Cont./cam</th><th>Notes</th></tr></thead><tbody>`+
+  rows.map(p=>`<tr><td>${esc(p.name)}</td><td><span class="chip">${esc(p.group)}</span></td><td>${esc(p.area)}</td><td class="n">${p.safe}</td><td class="n">${p.cab}</td><td class="n">${p.comp}</td><td class="n">${p.reg}</td><td class="n">${p.cam}</td><td class="n">${p.cam?(conts(p)/p.cam).toFixed(1):"no cams"}</td><td class="note">${esc(p.note)}</td></tr>`).join("")+"</tbody>";
+}
+$("#gfilter").addEventListener("change",renderGroups); renderGroups();
+$("#twins").innerHTML=`<thead><tr><th>Pair</th><th>Drop type</th><th class="n">Safes</th><th class="n">Cabinets</th><th class="n">Cameras</th></tr></thead><tbody>`+
+TWINS.map(([n,g,members])=>{
+  const sel=POIS.filter(p=>members.includes(p.name));
+  const s=sel.reduce((a,p)=>[a[0]+p.safe,a[1]+p.cab,a[2]+p.cam],[0,0,0]);
+  return `<tr><td>${esc(n)}</td><td>${esc(g)}</td><td class="n">${s[0]}</td><td class="n">${s[1]}</td><td class="n">${s[2]}</td></tr>`}).join("")+"</tbody>";
+
+// ---------- stack math ----------
+function binom(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function slotsFor(N,k,S,F){
+  // expected sum over N items of F*ceil(c/S), c~Bin(k,1/N)
+  const p=1/N;let e=0;
+  for(let c=1;c<=k;c++){e+=binom(k,c)*Math.pow(p,c)*Math.pow(1-p,k-c)*Math.ceil(c/S)}
+  return N*F*e;
+}
+function pDup(N,k){if(k>N)return 1;let q=1;for(let i=0;i<k;i++)q*=(N-i)/N;return 1-q}
+function renderStack(){
+  const N=Math.max(1,+$("#sN").value||1),k=Math.max(1,+$("#sK").value||1),S=Math.max(1,+$("#sS").value||1),F=Math.max(1,+$("#sF").value||1),B=Math.max(1,+$("#sB").value||1);
+  const withS=slotsFor(N,k,S,F),noS=k*F,distinct=N*(1-Math.pow(1-1/N,k));
+  $("#skpis").innerHTML=[["Chance of any duplicate",(pDup(N,k)*100).toFixed(0)+"%"],["Distinct items expected",distinct.toFixed(1)],["Slots used, stacking",withS.toFixed(1)],["Slots used, no stacking",noS.toFixed(0)],["Slots saved",(noS-withS).toFixed(1)+" of "+B]].map(([a,b])=>`<div class="kpi"><span>${a}</span><div class="big">${b}</div></div>`).join("");
+  const Ns=[...new Set([2,3,5,8,12,20,40,N])].sort((a,b)=>a-b);
+  $("#stable").innerHTML=`<thead><tr><th class="n">Pool size N</th><th class="n">P(any dup)</th><th class="n">Expected slots</th><th>Bag use (${B} slots)</th><th class="n">Items that fit</th></tr></thead><tbody>`+
+  Ns.map(n=>{const s=slotsFor(n,k,S,F),fit=Math.min(k,Math.round(k*B/Math.max(s,1e-9)));return `<tr${n===N?' style="font-weight:600"':""}><td class="n">${n}</td><td class="n">${(pDup(n,k)*100).toFixed(0)}%</td><td class="n">${s.toFixed(1)}</td><td><div class="bar"><i style="width:${Math.min(100,s/B*100)}%"></i></div></td><td class="n">${fit>=k?k+" (all)":"~"+fit}</td></tr>`}).join("")+"</tbody>";
+}
+["sN","sK","sS","sF","sB"].forEach(id=>$("#"+id).addEventListener("input",renderStack)); renderStack();
+
+// ---------- assumptions + route ----------
+const A_DEF={vSafe:6000,vCab:1200,vComp:3000,vReg:800,secSafe:45,secCab:15,secComp:30,secReg:10,travel:1.5,riskCam:1.5,riskCiv:1,bag:24,dollarSlot:4000,fence:35,sellMin:4};
+const A_LBL={vSafe:"$ per safe",vCab:"$ per cabinet",vComp:"$ per secured PC",vReg:"$ per register",secSafe:"Seconds per safe",secCab:"Seconds per cabinet",secComp:"Seconds per PC",secReg:"Seconds per register",travel:"Travel min per stop",riskCam:"% bust risk per camera",riskCiv:"% bust risk per civilian",bag:"Bag slots",dollarSlot:"Avg $ per slot carried",fence:"Fence bonus %",sellMin:"Minutes to fence + exit"};
+let A=Object.assign({},A_DEF,ls.get("llab.assume",{}));
+$("#assume").innerHTML=Object.keys(A_DEF).map(k=>`<label>${A_LBL[k]}<input id="a_${k}" type="number" step="any" value="${A[k]}"></label>`).join("")+`<label>&nbsp;<button class="ghost" id="aReset" type="button">Reset to defaults</button></label>`;
+Object.keys(A_DEF).forEach(k=>$("#a_"+k).addEventListener("input",e=>{A[k]=+e.target.value||0;ls.set("llab.assume",A);renderRoute()}));
+$("#aReset").addEventListener("click",()=>{A=Object.assign({},A_DEF);ls.set("llab.assume",A);Object.keys(A).forEach(k=>$("#a_"+k).value=A[k]);renderRoute()});
+
+const DEFAULT_PICK=["Gun Shop East","Gun Shop West (Coastal Eagle)","Cottage (exotic plants)","Cottage (9 cabinets)","Cottage (6 cabinets)","Elite Cottage"];
+let picked=new Set(ls.get("llab.route",DEFAULT_PICK));
+let visits=[]; // from db
+
+function poiStats(p){
+  const vs=visits.filter(v=>v.poi===p.name);
+  const estV=p.safe*A.vSafe+p.cab*A.vCab+p.comp*A.vComp+p.reg*A.vReg;
+  const estMin=(p.safe*A.secSafe+p.cab*A.secCab+p.comp*A.secComp+p.reg*A.secReg)/60;
+  if(vs.length){
+    const tot=vs.reduce((a,v)=>a+visitValue(v),0)/vs.length;
+    const mins=vs.reduce((a,v)=>a+(+v.minutes||0),0)/vs.length||estMin;
+    return {v:tot,min:mins,src:"logged",n:vs.length};
+  }
+  return {v:estV*(1+A.fence/100),min:estMin,src:"estimate",n:0};
+}
+function risk(p){return 1-Math.pow(1-A.riskCam/100,p.cam)*Math.pow(1-A.riskCiv/100,p.civ)}
+function renderRoute(){
+  const rows=POIS.map(p=>{const s=poiStats(p);const r=risk(p);const t=s.min+A.travel;return {p,s,r,t,rate:s.v*(1-r)/t}}).sort((a,b)=>b.rate-a.rate);
+  const sel=rows.filter(x=>picked.has(x.p.name));
+  const loot=sel.reduce((a,x)=>a+x.s.v,0), cap=A.bag*A.dollarSlot, carried=Math.min(loot,cap);
+  const surv=sel.reduce((a,x)=>a*(1-x.r),1), mins=sel.reduce((a,x)=>a+x.t,0)+A.sellMin;
+  const pev=carried*surv;
+  $("#rkpis").innerHTML=[["PEV per raid",money(pev)],["Loot before bag cap",money(loot)],["Bag cap",money(cap)+(loot>cap?" (full)":"")],["Clean-exit chance",(surv*100).toFixed(0)+"%"],["Raid length",mins.toFixed(1)+" min"],["PEV per hour",money(mins?pev/mins*60:0)]].map(([a,b])=>`<div class="kpi"><span>${a}</span><div class="big" style="font-size:1.25rem">${b}</div></div>`).join("");
+  $("#rtable").innerHTML=`<thead><tr><th>Run</th><th>Building</th><th>Drop type</th><th class="n">Value / visit</th><th>Source</th><th class="n">Min (incl. travel)</th><th class="n">Bust risk</th><th class="n">Risk-adj $/min</th></tr></thead><tbody>`+
+  rows.map(x=>`<tr><td><input type="checkbox" data-poi="${esc(x.p.name)}" aria-label="Include ${esc(x.p.name)}" ${picked.has(x.p.name)?"checked":""}></td><td>${esc(x.p.name)}</td><td><span class="chip">${esc(x.p.group)}</span></td><td class="n">${money(x.s.v)}</td><td>${x.s.src==="logged"?`<span class="chip ok">logged ×${x.s.n}</span>`:'<span class="chip guess">estimate</span>'}</td><td class="n">${x.t.toFixed(1)}</td><td class="n">${(x.r*100).toFixed(1)}%</td><td class="n">${money(x.rate)}</td></tr>`).join("")+"</tbody>";
+  $("#rtable").querySelectorAll("input[type=checkbox]").forEach(c=>c.addEventListener("change",()=>{c.checked?picked.add(c.dataset.poi):picked.delete(c.dataset.poi);ls.set("llab.route",[...picked]);renderRoute()}));
+}
+renderRoute();
+
+// ---------- items ----------
+$("#itable").innerHTML=`<thead><tr><th>Item</th><th>Tier (sources)</th><th class="n">Base sell</th><th>Slots</th><th>Where</th><th>Confidence</th></tr></thead><tbody>`+
+ITEMS.map(i=>`<tr><td>${esc(i[0])}</td><td><span class="chip ${/Exotic|Legendary/.test(i[1].split(" /")[0])?"gold":"epic"}">${esc(i[1])}</span></td><td class="n">${money(i[2])}${i[0].startsWith("Category")?"–50,000":""}</td><td class="mono">${esc(i[3])}</td><td>${esc(i[4])}</td><td class="note">${esc(i[5])}</td></tr>`).join("")+"</tbody>";
+$("#btable").innerHTML=`<thead><tr><th>Bag</th><th>Tier</th><th>Capacity</th><th class="n">Price</th></tr></thead><tbody>
+<tr><td>Sports Bag (Lv.2)</td><td><span class="chip">Uncommon</span></td><td>+2 rows (12 slots)</td><td class="n">?</td></tr>
+<tr><td>Sports Bag (Lv.3)</td><td><span class="chip epic">Epic</span></td><td>+4 rows (24 slots)</td><td class="n">$15,000</td></tr>
+<tr><td>Sports Bag (Lv.4)</td><td><span class="chip gold">Legendary</span></td><td>+6 rows (~36 slots)</td><td class="n">$40,000 (+$150k research)</td></tr>
+<tr><td>Versatile Pouch</td><td>Common → Legendary</td><td>+1 to +2 pockets</td><td class="n">$250–$12,000</td></tr></tbody>`;
+
+// ---------- field log ----------
+$("#lPoi").innerHTML=POIS.map(p=>`<option>${esc(p.name)}</option>`).join("");
+const RAR=["Common","Uncommon","Rare","Epic","Legendary","Exotic"];
+function itemRow(){
+  const d=document.createElement("div");d.className="form";
+  const id=Math.random().toString(36).slice(2,8);
+  d.innerHTML=`<label>Item<input id="it_${id}" class="li-name" placeholder="e.g. Eason McKinley Card"></label>
+  <label>Rarity<select id="ir_${id}" class="li-rar">${RAR.map(r=>`<option${r==="Epic"?" selected":""}>${r}</option>`).join("")}</select></label>
+  <label>Qty<input id="iq_${id}" class="li-qty" type="number" min="1" value="1"></label>
+  <label>$ each (fence)<input id="iv_${id}" class="li-val" type="number" min="0" placeholder="22556"></label>
+  <label>Slots used (all qty)<input id="is_${id}" class="li-slots" type="number" min="0" placeholder="1"></label>
+  <label>Max stack seen<input id="ik_${id}" class="li-stack" type="number" min="0" placeholder="?"></label>`;
+  $("#lItems").appendChild(d);
+}
+itemRow();
+$("#lAdd").addEventListener("click",itemRow);
+const visitValue=v=>(v.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.value||0),0);
+let db=null;
+function renderLog(){
+  const n=visits.length,tot=visits.reduce((a,v)=>a+visitValue(v),0);
+  const epics=visits.flatMap(v=>v.items||[]).filter(i=>["Epic","Legendary","Exotic"].includes(i.rarity));
+  const stackObs=visits.flatMap(v=>v.items||[]).filter(i=>+i.stack>0&&["Epic","Legendary","Exotic"].includes(i.rarity));
+  $("#lkpis").innerHTML=[["Visits logged",n],["Avg value / visit",n?money(tot/n):"–"],["Epic+ items found",epics.reduce((a,i)=>a+(+i.qty||0),0)],["Epic stack sizes seen",stackObs.length?[...new Set(stackObs.map(i=>i.stack))].join(", "):"none yet"]].map(([a,b])=>`<div class="kpi"><span>${a}</span><div class="big" style="font-size:1.25rem">${esc(b)}</div></div>`).join("");
+  const by={};visits.forEach(v=>{(by[v.poi]=by[v.poi]||[]).push(v)});
+  const keys=Object.keys(by);
+  $("#lagg").innerHTML=keys.length?`<thead><tr><th>Building</th><th class="n">Visits</th><th class="n">Avg $</th><th class="n">Avg min</th><th class="n">$ / min</th><th class="n">$ / slot</th></tr></thead><tbody>`+keys.map(k=>{const vs=by[k];const v=vs.reduce((a,x)=>a+visitValue(x),0)/vs.length;const m=vs.reduce((a,x)=>a+(+x.minutes||0),0)/vs.length;const sl=vs.flatMap(x=>x.items||[]).reduce((a,i)=>a+(+i.slots||0),0);const val=vs.reduce((a,x)=>a+visitValue(x),0);return `<tr><td>${esc(k)}</td><td class="n">${vs.length}</td><td class="n">${money(v)}</td><td class="n">${m.toFixed(1)}</td><td class="n">${m?money(v/m):"–"}</td><td class="n">${sl?money(val/sl):"–"}</td></tr>`}).join("")+"</tbody>":`<tbody><tr><td class="note">${db?"No visits yet. Log your first building above; this table fills in per building.":"Loading your log…"}</td></tr></tbody>`;
+  // duplicates per drop type
+  const g={};visits.forEach(v=>{const p=POIS.find(x=>x.name===v.poi);const grp=p?p.group:"?";(v.items||[]).forEach(i=>{if(!i.name)return;const key=grp+"|"+i.name.trim().toLowerCase();g[key]=g[key]||{grp,name:i.name.trim(),rar:i.rarity,qty:0,visits:new Set()};g[key].qty+=(+i.qty||0);g[key].visits.add(v.poi)})});
+  const dups=Object.values(g).filter(x=>x.qty>1).sort((a,b)=>b.qty-a.qty);
+  $("#ldup").innerHTML=dups.length?`<thead><tr><th>Drop type</th><th>Item</th><th>Rarity</th><th class="n">Total found</th><th>Buildings</th></tr></thead><tbody>`+dups.map(x=>`<tr><td>${esc(x.grp)}</td><td>${esc(x.name)}</td><td>${esc(x.rar)}</td><td class="n">${x.qty}</td><td class="note">${esc([...x.visits].join(", "))}</td></tr>`).join("")+"</tbody>":`<tbody><tr><td class="note">Items found more than once in the same drop type show up here. That's the evidence for whether pool restriction works.</td></tr></tbody>`;
+  const rec=[...visits].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,12);
+  $("#lrecent").innerHTML=rec.length?`<thead><tr><th>When</th><th>Building</th><th class="n">Min</th><th class="n">Value</th><th>Items</th><th></th></tr></thead><tbody>`+rec.map(v=>`<tr><td class="mono">${v.at?new Date(v.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"–"}</td><td>${esc(v.poi)}</td><td class="n">${esc(v.minutes)}</td><td class="n">${money(visitValue(v))}</td><td class="note">${esc((v.items||[]).map(i=>`${i.qty}× ${i.name}`).join(", "))}</td><td><button class="ghost" data-del="${esc(v._id)}">Delete</button></td></tr>`).join("")+"</tbody>":"";
+  $("#lrecent").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{if(b.dataset.armed){try{await db.collection("visits").doc(b.dataset.del).delete()}catch(e){$("#lMsg").textContent="Couldn't delete: "+(e.message||e.code)}}else{b.dataset.armed="1";b.textContent="Confirm delete"}}));
+  renderRoute();
+}
+renderLog();
+$("#lSave").addEventListener("click",async()=>{
+  if(!db){$("#lMsg").textContent="The log needs you signed in to claude.ai; it isn't available in this view.";return}
+  const items=[...$("#lItems").children].map(r=>({name:r.querySelector(".li-name").value.trim(),rarity:r.querySelector(".li-rar").value,qty:+r.querySelector(".li-qty").value||1,value:+r.querySelector(".li-val").value||0,slots:+r.querySelector(".li-slots").value||0,stack:+r.querySelector(".li-stack").value||0})).filter(i=>i.name);
+  const doc={poi:$("#lPoi").value,minutes:+$("#lMin").value||0,containers:+$("#lCont").value||0,items,at:Date.now()};
+  $("#lSave").disabled=true;
+  try{await db.collection("visits").add(doc);$("#lMsg").textContent="Saved "+doc.poi+".";$("#lItems").innerHTML="";itemRow()}
+  catch(e){$("#lMsg").textContent="Couldn't save: "+(e.message||e.code||"unknown error")+". Try again in a moment."}
+  finally{$("#lSave").disabled=false}
+});
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db){$("#lMsg").textContent="The field log isn't available in this view (sign in to claude.ai to use it).";renderLog();return}
+  const t=setTimeout(()=>{$("#lMsg").textContent="Your log is taking a while to load."},10000);
+  db.collection("visits").onSnapshot(s=>{clearTimeout(t);visits=s.docs.map(d=>Object.assign({_id:d.id},d.data()));renderLog()},e=>{clearTimeout(t);$("#lMsg").textContent="Couldn't load your log: "+(e.message||e.code)});
+})();
+})();
+</script>

@@ -1,0 +1,357 @@
+{
+ "_note": "Guessed extra drop locations (not in any wiki). Built from source-audit/likely-missing-sources.csv on 2026-11-30. Rule: items a city dealer sells usually drop in the matching store; same-family items share stores.",
+ "items": {
+  "condoms_1": {
+   "poi": [
+    "Convenience Store",
+    "Pharmacy",
+    "Strip Club"
+   ],
+   "why": "sold by Comics & Alcohol/Comics and Liquor/Medical Supplies/Medicine Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "condoms_2": {
+   "poi": [
+    "Convenience Store",
+    "Pharmacy",
+    "Strip Club"
+   ],
+   "why": "sold by Comics & Alcohol/Comics and Liquor/Medical Supplies/Medicine Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "laptop_1": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "laptop_3": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "laptop_2": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "equipment_4": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "equipment_1": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "armor_plate_2": {
+   "poi": [
+    "Equipment Store",
+    "Gun Shop",
+    "Police Station"
+   ],
+   "why": "sold by Armor Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "lighter_2": {
+   "poi": [
+    "Equipment Store",
+    "Hotel"
+   ],
+   "why": "sold by Armor Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "injector_2": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "sold by Medical Supplies Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "painkiller_2": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "sold by Medical Supplies Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "pharma_tools_1": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "sold by Medical Supplies/Medicine Dealer; same item family drops there",
+   "conf": "strong"
+  },
+  "action_camera_2_cumulative": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer",
+   "conf": "medium"
+  },
+  "action_camera_1_cumulative": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer",
+   "conf": "medium"
+  },
+  "tablet_1_cumulative": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer",
+   "conf": "medium"
+  },
+  "usb_1_cumulative": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "sold by Electronics Dealer",
+   "conf": "medium"
+  },
+  "lockpick_1": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "backpack_4": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "backpack_3": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "backpack_2": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "belt_4": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "belt_3": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "belt_2": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "belt_1": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "sold by Armor Dealer",
+   "conf": "medium"
+  },
+  "blade_1": {
+   "poi": [
+    "Gun Shop"
+   ],
+   "why": "sold by Arms Dealer",
+   "conf": "medium"
+  },
+  "picture_tube_2": {
+   "poi": [
+    "Art Gallery",
+    "Cottage / Mansion"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "perfume_5": {
+   "poi": [
+    "Cottage / Mansion"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "perfume_1": {
+   "poi": [
+    "Cottage / Mansion"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "perfume_4": {
+   "poi": [
+    "Cottage / Mansion"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "perfume_3": {
+   "poi": [
+    "Cottage / Mansion"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "laptop_5": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "laptop_6": {
+   "poi": [
+    "Electronics Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "burner_3": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_6": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_7": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_12": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_5": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_10": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_8": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_9": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "equipment_3": {
+   "poi": [
+    "Equipment Store"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "lighter_4": {
+   "poi": [
+    "Hotel"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "vinyl_2": {
+   "poi": [
+    "Hotel"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "lighter_5": {
+   "poi": [
+    "Hotel"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "pharma_tools_5": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "pharma_tools_3": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "pharma_tools_2": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "pharma_tools_6": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  },
+  "condoms_5": {
+   "poi": [
+    "Pharmacy",
+    "Strip Club"
+   ],
+   "why": "same item family drops there",
+   "conf": "weak"
+  }
+ }
+}

@@ -1,0 +1,332 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rob Run Route</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a getaway job sheet. One big "current job" card up top, the numbered route below, earnings log at the bottom. */
+:root{
+  --bg:#eef0ea; --panel:#fbfcf8; --ink:#16201b; --muted:#5d6a62; --line:#d3d9cf;
+  --cash:#1f7a4f; --cash-soft:#dcefe3; --heat:#c4661b; --heat-soft:#f8e6d4; --done:#8a958e;
+  --f-display:"Archivo Black","Arial Black",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --panel:#1a221e; --ink:#e6ece7; --muted:#97a59c; --line:#2d3832;
+  --cash:#5cc28d; --cash-soft:#1d3428; --heat:#f0a05a; --heat-soft:#3a2a1b; --done:#6c7871; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --panel:#1a221e; --ink:#e6ece7; --muted:#97a59c; --line:#2d3832;
+  --cash:#5cc28d; --cash-soft:#1d3428; --heat:#f0a05a; --heat-soft:#3a2a1b; --done:#6c7871; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05}
+h2{font-size:20px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mono,.money{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--f-mono);font-size:18px}
+.stat span{font-size:12px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cash);outline-offset:2px}
+button.primary{background:var(--cash);border-color:var(--cash);color:var(--panel);font-weight:600}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:4px 8px}
+button.ghost:hover{color:var(--ink)}
+button.warn{color:var(--heat);border-color:var(--heat)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%;min-width:0}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+
+/* current job */
+.job{background:var(--panel);border:2px solid var(--ink);border-radius:10px;padding:22px;display:grid;gap:16px;position:relative}
+.job .tag{position:absolute;top:-12px;left:18px;background:var(--ink);color:var(--panel);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:4px}
+.job h2{font-size:clamp(24px,5vw,32px);line-height:1.1}
+.job .why{margin:0;max-width:65ch}
+.job .tips{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:4px}
+.cashrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.meter{height:14px;border-radius:7px;background:var(--cash-soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--cash);transition:width .3s}
+.figs{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)}
+.figs b{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.conf{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.conf.confirmed{background:var(--cash-soft);color:var(--cash)}
+.conf.community{background:var(--heat-soft);color:var(--heat)}
+.conf.unknown{border:1px dashed var(--muted);color:var(--muted)}
+.complete{text-align:center;padding:30px}
+
+/* route */
+.route{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.num{font-family:var(--f-display);font-size:20px;color:var(--muted);text-align:center;line-height:1.3}
+.step.current .num{color:var(--cash)}
+.step.current{background:linear-gradient(90deg,var(--cash-soft),transparent 70%)}
+.step.done .title,.step.skipped .title{text-decoration:line-through;color:var(--done)}
+.step.done .num::after{content:" ✓";font-size:14px;color:var(--cash)}
+.body{min-width:0;display:grid;gap:2px}
+.title{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.ctrl{display:flex;gap:2px;flex-wrap:wrap;justify-content:end}
+.ctrl button{padding:3px 8px;font-size:13px}
+.edit{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px}
+.edit .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+
+/* earnings */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px}
+.logform{display:grid;grid-template-columns:2fr 1.2fr 1fr auto;gap:10px;align-items:end}
+@media (max-width:560px){.logform{grid-template-columns:1fr 1fr}.logform button{grid-column:1/-1}.step{grid-template-columns:32px 1fr}.ctrl{grid-column:2;justify-content:start}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+td.r,th.r{text-align:right}
+tr.best td{color:var(--cash);font-weight:600}
+.note{font-size:13px;color:var(--muted);margin:0}
+details summary{cursor:pointer;font-weight:600}
+.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Rob Run · route planner</div>
+      <h1>The Getaway Plan</h1>
+      <p>One objective at a time, in the order that grows your cash fastest. Edit, reorder or add steps as you learn more.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section id="job" aria-live="polite"></section>
+
+  <section>
+    <div class="head">
+      <h2>The route</h2>
+      <div class="actions">
+        <button id="addStep">Add objective</button>
+      </div>
+    </div>
+    <ol class="route" id="route"></ol>
+    <p class="note" style="margin-top:10px">Price tags: <span class="conf confirmed">confirmed</span> two or more guides agree · <span class="conf community">community</span> one guide or community estimate · <span class="conf unknown">fill in</span> no published price yet, enter it from the in-game Black Market. Prices come from player guides dated Nov 2026 and may change with patches.</p>
+  </section>
+
+  <section class="panel">
+    <div>
+      <h2>Earnings log</h2>
+      <p class="note">Log each run: how much you made and how long it took. The planner ranks your methods by dollars per hour and uses your best one to estimate time to the next objective.</p>
+    </div>
+    <form class="logform" id="logForm">
+      <label for="logMethod">Method
+        <select id="logMethod">
+          <option>House robbery (cottages)</option>
+          <option>Store / diner robbery</option>
+          <option>Dumpster scavenging</option>
+          <option>Cargo run</option>
+          <option>Police shift</option>
+          <option>Weed harvest</option>
+          <option>Settlement rent / taxes</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label for="logAmount">Earned ($)<input id="logAmount" type="number" min="0" step="100" placeholder="12000" required></label>
+      <label for="logMins">Minutes<input id="logMins" type="number" min="1" step="1" placeholder="15" required></label>
+      <button class="primary" type="submit">Log run</button>
+    </form>
+    <div class="tablewrap" id="rates"></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Backup, restore and reset</summary>
+      <div style="display:grid;gap:10px;margin-top:12px">
+        <p class="note">Your route and log are saved in this browser only. Copy the backup text to keep it safe or move it to another device, then paste it here and press Restore.</p>
+        <label for="backup">Backup text<textarea id="backup" rows="4" class="mono small"></textarea></label>
+        <div class="actions">
+          <button id="copyBackup">Copy backup</button>
+          <button id="restore">Restore from text</button>
+          <button id="resetRoute" class="warn">Reset to default route</button>
+          <span class="note" id="backupMsg" role="status"></span>
+        </div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+const KEY='robrun-route-v1';
+const DEFAULT_ROUTE=[
+ {title:'AK + kit',cost:null,breakdown:'Tier 1 AK, light body armor, armor plates, painkillers, Green Pouch (carry space)',conf:'unknown',
+  why:'A real gun and armor let you take bigger robberies without losing your haul. Everything after this is paid for with robbery cash.',
+  tips:'Grab the free rental car at the Parking Terminal first.|Lockpick research (~$5k) opens more robbery targets.|Rob the cottages in eastern Looty Bay and sell to fence vans ($ markers on the map).|Solo play starts at Notoriety 4: +35% fence bonus. Stay in Looty Bay to keep the streak.'},
+ {title:'House (Land Plot Title)',cost:150000,breakdown:'$50,000 research unlock + $100,000 title (Black Market > Construction)',conf:'confirmed',
+  why:'Your first base adds a laundering desk, key management and an in-house Black Market, and it is the gate to every money building.',
+  tips:'Open a Looty Bay Bank account as a Civilian before you start saving.|Unlocking the research does not give you the title. Buy the title separately.|Claim a house by pressing E at its red Rent sign.'},
+ {title:'Workshop (Cargo Workbench)',cost:null,breakdown:'Production research branch. Guides call it one of the cheapest production unlocks.',conf:'unknown',
+  why:'Lets you dismantle or process cargo instead of selling it raw, which turns cargo runs into a steady income.',
+  tips:'Enter the real price once you see it in the research tree.'},
+ {title:'Secure the house',cost:null,breakdown:'Mesh fence + green electronic fuses (+1 defense each)',conf:'unknown',
+  why:'Other players raid bases. Losing stored cash wipes out hours of work, so protect it before you stockpile.',
+  tips:'Purple fuses (+3 defense) need a higher tier. Come back for them later.|Prepare for the weekly Federal Raid.'},
+ {title:'Longhorn Van',cost:null,breakdown:'6 cargo slots, compared with 1 on the Fukurou Tensa',conf:'unknown',
+  why:'Six times the cargo per trip makes every cargo run far more profitable.',
+  tips:'Slower and handles worse, so plan safer routes.'},
+ {title:'House Level 2 upgrade',cost:200000,breakdown:'$200,000. Adds Money Vault, Item Storage, Vehicle Parking',conf:'community',
+  why:'A vault protects your savings while you build toward the expensive production tier.',
+  tips:'One guide lists a separate Tier 2 base at $1M. Check which one the game shows you and adjust these two steps.'},
+ {title:'Tier 2 base',cost:1000000,breakdown:'$200,000 research + $800,000 purchase',conf:'community',
+  why:'Required for the Grow Room, the best documented passive income in the game.',
+  tips:'Guides disagree on how this relates to the Level 2 house upgrade.'},
+ {title:'Grow Room',cost:250000,breakdown:'$150,000 research + $100,000 purchase (Production branch)',conf:'community',
+  why:'Holds up to 6 grow tables (36 plants). Bushes keep producing after harvest.',
+  tips:'Find Basic Weed Plants in cargo. Blueberry Hall and East Ocean are suggested spots.'},
+ {title:'Fill the Grow Room: 6 Grow Tables',cost:270000,breakdown:'$30,000 research + 6 × $40,000 tables',conf:'community',
+  why:'36 plants at 2 to 4 bags each. Uncommon bags sell for about $4,000, so one full harvest is roughly $288k to $576k.',
+  tips:'Sell in the city rather than the Seller Center, and keep each sale under about $300,000.|Epic bags sell for ~$6k, Legendary ~$8k.'},
+ {title:'Fan',cost:125000,breakdown:'$100,000 research + $25,000 purchase',conf:'community',
+  why:'+12% growth speed. Faster cycles mean more harvests per hour.',tips:''},
+ {title:'Water Pump',cost:270000,breakdown:'$200,000 research + $70,000 purchase',conf:'community',
+  why:'+14% growth speed. Needs a higher base tier.',tips:''},
+ {title:'UV Lamp',cost:750000,breakdown:'$500,000 research + $250,000 purchase',conf:'community',
+  why:'+24% growth speed, the biggest single boost. Needs a higher base tier.',tips:''},
+ {title:'Settlement Title (optional)',cost:200000,breakdown:'$200,000. Unlocked through Shipments',conf:'community',
+  why:'Own a settlement and collect rent and taxes from other players. Only worth it if an unclaimed one is available.',
+  tips:'Good settlements are often already claimed. Skip this if none are free.'}
+];
+const tipsOf=s=>(s||'').split('|').map(t=>t.trim()).filter(Boolean);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fresh=()=>DEFAULT_ROUTE.map(s=>({...s,id:uid(),status:'todo'}));
+let state={route:fresh(),cash:0,log:[]};
+let editing=null, confirmDel=null, confirmReset=false;
+
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(Array.isArray(s.route))state={route:s.route,cash:+s.cash||0,log:Array.isArray(s.log)?s.log:[]};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} document.getElementById('backup').value=JSON.stringify(state);}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US');
+const confLabel={confirmed:'confirmed',community:'community',unknown:'fill in'};
+
+function rates(){
+  const by={};
+  state.log.forEach(r=>{const m=by[r.method]||(by[r.method]={method:r.method,amount:0,mins:0,runs:0});m.amount+=r.amount;m.mins+=r.mins;m.runs++;});
+  return Object.values(by).map(m=>({...m,rate:m.mins?m.amount/m.mins*60:0})).sort((a,b)=>b.rate-a.rate);
+}
+function fmtTime(h){if(!isFinite(h))return '—';if(h<1)return Math.max(1,Math.round(h*60))+' min';return h.toFixed(h<10?1:0)+' h';}
+
+function render(){
+  const r=state.route, curIdx=r.findIndex(s=>s.status==='todo'), cur=r[curIdx];
+  const done=r.filter(s=>s.status==='done'), left=r.filter(s=>s.status==='todo');
+  const leftCost=left.reduce((a,s)=>a+(s.cost||0),0), unknownLeft=left.filter(s=>s.cost==null).length;
+  const rs=rates(), best=rs[0];
+  const totalEarned=state.log.reduce((a,x)=>a+x.amount,0), totalMins=state.log.reduce((a,x)=>a+x.mins,0);
+  $('#stats').innerHTML=`
+    <div class="stat"><b>${done.length}/${r.filter(s=>s.status!=='skipped').length}</b><span>objectives done</span></div>
+    <div class="stat"><b>${fmt(leftCost)}${unknownLeft?'+':''}</b><span>left on the route</span></div>
+    <div class="stat"><b>${totalMins?fmt(totalEarned/totalMins*60):'—'}</b><span>your avg $/hour</span></div>`;
+
+  // current objective
+  if(!cur){
+    $('#job').innerHTML=`<div class="job complete"><span class="tag">Route complete</span><h2>Every objective is done</h2><p class="why" style="margin:8px auto 0">Add your next goal below, or keep stacking cash with your best method.</p></div>`;
+  }else{
+    const need=cur.cost, have=state.cash, pct=need?Math.min(100,have/need*100):0, short=need!=null?Math.max(0,need-have):null;
+    const eta=best&&short?short/best.rate:null;
+    const tips=tipsOf(cur.tips);
+    $('#job').innerHTML=`<div class="job">
+      <span class="tag">Objective ${curIdx+1} · working on now</span>
+      <div style="display:grid;gap:6px">
+        <h2>${esc(cur.title)}</h2>
+        <div class="meta"><span class="money" style="font-size:16px;color:var(--ink)">${need!=null?fmt(need):'Price unknown'}</span><span class="conf ${cur.conf}">${confLabel[cur.conf]||cur.conf}</span><span>${esc(cur.breakdown)}</span></div>
+      </div>
+      ${cur.why?`<p class="why">${esc(cur.why)}</p>`:''}
+      ${tips.length?`<ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+      <div class="cashrow">
+        <label for="cash">Cash you have now ($)<input id="cash" type="number" min="0" step="1000" value="${have||''}" placeholder="0"></label>
+        ${need!=null?`<div style="display:grid;gap:6px"><div class="meter" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+          <div class="figs"><span><b class="money">${Math.round(pct)}%</b> saved</span><span><b class="money">${fmt(short)}</b> to go</span>${short?`<span>${eta!=null?`about <b>${fmtTime(eta)}</b> at ${esc(best.method)} pace`:'log a run to see time left'}</span>`:'<span><b>Ready to buy</b></span>'}</div></div>`
+        :`<p class="note">No price yet. Check the Black Market and press Edit on this step to enter it.</p>`}
+      </div>
+      <div class="actions">
+        <button class="primary" data-act="done" data-id="${cur.id}">Mark done${need?` and spend ${fmt(need)}`:''}</button>
+        <button data-act="edit" data-id="${cur.id}">Edit</button>
+        <button class="ghost" data-act="skip" data-id="${cur.id}">Skip for now</button>
+      </div>
+    </div>`;
+  }
+
+  // route list
+  $('#route').innerHTML=r.map((s,i)=>{
+    const cls=s.status==='done'?'done':s.status==='skipped'?'skipped':i===curIdx?'current':'';
+    const ed=editing===s.id?`<form class="edit" data-form="${s.id}">
+        <label for="t_${s.id}">Objective<input id="t_${s.id}" name="title" value="${esc(s.title)}" required></label>
+        <div class="row">
+          <label for="c_${s.id}">Total cost ($, blank if unknown)<input id="c_${s.id}" name="cost" type="number" min="0" step="1000" value="${s.cost??''}"></label>
+          <label for="f_${s.id}">Price source<select id="f_${s.id}" name="conf">${['confirmed','community','unknown'].map(c=>`<option value="${c}" ${s.conf===c?'selected':''}>${confLabel[c]}</option>`).join('')}</select></label>
+        </div>
+        <label for="b_${s.id}">Cost breakdown / what to buy<input id="b_${s.id}" name="breakdown" value="${esc(s.breakdown)}"></label>
+        <label for="w_${s.id}">Why it matters<textarea id="w_${s.id}" name="why" rows="2">${esc(s.why)}</textarea></label>
+        <label for="p_${s.id}">Tips (one per line)<textarea id="p_${s.id}" name="tips" rows="3">${esc(tipsOf(s.tips).join('\n'))}</textarea></label>
+        <div class="actions"><button class="primary" type="submit">Save</button><button type="button" data-act="cancel">Cancel</button>
+          <button type="button" class="warn" data-act="del" data-id="${s.id}">${confirmDel===s.id?'Press again to delete':'Delete'}</button></div>
+      </form>`:'';
+    return `<li class="step ${cls}">
+      <div class="num">${i+1}</div>
+      <div class="body"><span class="title">${esc(s.title)}</span>
+        <div class="meta"><span class="money">${s.cost!=null?fmt(s.cost):'price ?'}</span><span class="conf ${s.conf}">${confLabel[s.conf]||s.conf}</span>${s.status==='skipped'?'<span>skipped</span>':''}</div></div>
+      <div class="ctrl">
+        <button class="ghost" data-act="up" data-id="${s.id}" aria-label="Move up" ${i===0?'disabled':''}>↑</button>
+        <button class="ghost" data-act="down" data-id="${s.id}" aria-label="Move down" ${i===r.length-1?'disabled':''}>↓</button>
+        <button class="ghost" data-act="edit" data-id="${s.id}">Edit</button>
+        ${s.status==='todo'?`<button class="ghost" data-act="done" data-id="${s.id}">Done</button>`:`<button class="ghost" data-act="undo" data-id="${s.id}">Undo</button>`}
+      </div>${ed}</li>`;
+  }).join('');
+
+  // rates table
+  $('#rates').innerHTML=rs.length?`<table><thead><tr><th>Method</th><th class="r">Runs</th><th class="r">Earned</th><th class="r">Time</th><th class="r">$ / hour</th></tr></thead><tbody>
+    ${rs.map((m,i)=>`<tr class="${i===0?'best':''}"><td>${esc(m.method)}${i===0?' · best':''}</td><td class="r mono">${m.runs}</td><td class="r mono">${fmt(m.amount)}</td><td class="r mono">${m.mins} min</td><td class="r mono">${fmt(m.rate)}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="note" style="margin-top:8px">Last run: ${esc(state.log[state.log.length-1].method)}, ${fmt(state.log[state.log.length-1].amount)} in ${state.log[state.log.length-1].mins} min. <button class="ghost" data-act="undoLog">Remove it</button></p>`
+    :`<p class="note">No runs logged yet. Log your next robbery to start ranking methods.</p>`;
+  save();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const act=b.dataset.act, id=b.dataset.id, r=state.route, i=r.findIndex(s=>s.id===id);
+  if(act!=='del')confirmDel=null;
+  if(act==='done'){ if(r[i].status==='todo'&&r[i].cost&&r.findIndex(s=>s.status==='todo')===i)state.cash=Math.max(0,state.cash-r[i].cost); r[i].status='done'; editing=null;}
+  else if(act==='skip'){r[i].status='skipped';}
+  else if(act==='undo'){r[i].status='todo';}
+  else if(act==='up'&&i>0){[r[i-1],r[i]]=[r[i],r[i-1]];}
+  else if(act==='down'&&i<r.length-1){[r[i+1],r[i]]=[r[i],r[i+1]];}
+  else if(act==='edit'){editing=editing===id?null:id;}
+  else if(act==='cancel'){editing=null;}
+  else if(act==='del'){if(confirmDel===id){r.splice(i,1);editing=null;confirmDel=null;}else confirmDel=id;}
+  else if(act==='undoLog'){state.log.pop();}
+  else return;
+  render();
+  if(act==='edit'&&editing){const f=document.getElementById('t_'+editing);f&&f.focus();}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]'); if(!f)return; e.preventDefault();
+  const s=state.route.find(x=>x.id===f.dataset.form), d=new FormData(f);
+  s.title=d.get('title').trim()||s.title; const c=d.get('cost'); s.cost=c===''?null:Math.max(0,+c);
+  s.conf=d.get('conf'); s.breakdown=d.get('breakdown'); s.why=d.get('why'); s.tips=d.get('tips').split('\n').join('|');
+  editing=null; render();
+});
+document.addEventListener('change',e=>{if(e.target.id==='cash'){state.cash=Math.max(0,+e.target.value||0);render();}});
+$('#addStep').onclick=()=>{const s={id:uid(),title:'New objective',cost:null,breakdown:'',conf:'unknown',why:'',tips:'',status:'todo'};state.route.push(s);editing=s.id;render();const f=document.getElementById('t_'+s.id);f&&(f.focus(),f.select());};
+$('#logForm').addEventListener('submit',e=>{e.preventDefault();const amount=Math.max(0,+$('#logAmount').value||0),mins=Math.max(1,+$('#logMins').value||1);
+  state.log.push({method:$('#logMethod').value,amount,mins,at:Date.now()}); state.cash+=amount; $('#logAmount').value='';$('#logMins').value=''; render();});
+const msg=t=>{$('#backupMsg').textContent=t;};
+$('#copyBackup').onclick=()=>{const t=$('#backup');navigator.clipboard?.writeText(t.value).then(()=>msg('Copied'),()=>{t.select();msg('Selected. Press Ctrl+C to copy');})||(t.select(),msg('Selected. Press Ctrl+C to copy'));};
+$('#restore').onclick=()=>{try{const s=JSON.parse($('#backup').value);if(!Array.isArray(s.route))throw 0;state={route:s.route,cash:+s.cash||0,log:Array.isArray(s.log)?s.log:[]};render();msg('Restored');}catch(e){msg('That text is not a valid backup. Copy the whole backup and try again.');}};
+$('#resetRoute').onclick=()=>{if(!confirmReset){confirmReset=true;$('#resetRoute').textContent='Press again to reset the route';return;}confirmReset=false;$('#resetRoute').textContent='Reset to default route';state.route=fresh();editing=null;render();msg('Route reset. Your earnings log was kept.');};
+load(); render();
+</script>
+
+</body></html>

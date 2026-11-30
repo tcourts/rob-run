@@ -1,0 +1,330 @@
+{
+ "_source": "ROB RUN Wiki item pages 'Where to find' (https://robrunwiki.com/en/items/), game v0.7.0; table-to-building mapping from ROB RUN Wiki map-points.csv (search node / random loot names per building). Equipment in Gun Shop and Police Station is inferred from weapon-parts nodes.",
+ "tables": {
+  "Jewelry (display cases)": {
+   "items": [
+    "blade_1",
+    "blade_2",
+    "blade_3",
+    "blade_4",
+    "blade_5",
+    "blade_6",
+    "gemstone_1",
+    "gemstone_2",
+    "gemstone_3",
+    "gemstone_4",
+    "gemstone_5",
+    "jewelry_pouch_1"
+   ],
+   "poi": [
+    "Jewelry Store",
+    "Hotel"
+   ]
+  },
+  "Rings": {
+   "items": [
+    "ring_1",
+    "ring_2",
+    "ring_3",
+    "ring_4",
+    "ring_5",
+    "ring_6",
+    "ring_7"
+   ],
+   "poi": [
+    "Jewelry Store",
+    "Hotel"
+   ]
+  },
+  "Earrings": {
+   "items": [
+    "earrings_1",
+    "earrings_2",
+    "earrings_3",
+    "earrings_4",
+    "earrings_5",
+    "earrings_6"
+   ],
+   "poi": [
+    "Jewelry Store",
+    "Hotel"
+   ]
+  },
+  "Necklaces": {
+   "items": [
+    "necklace_1",
+    "necklace_2",
+    "necklace_3",
+    "necklace_4",
+    "necklace_5",
+    "necklace_6"
+   ],
+   "poi": [
+    "Jewelry Store",
+    "Hotel"
+   ]
+  },
+  "Watches": {
+   "items": [
+    "watch_1",
+    "watch_2",
+    "watch_3",
+    "watch_4",
+    "watch_5",
+    "watch_6"
+   ],
+   "poi": [
+    "Jewelry Store",
+    "Hotel"
+   ]
+  },
+  "Electronics": {
+   "items": [
+    "camera_1",
+    "camera_2",
+    "camera_3",
+    "console_1",
+    "console_2",
+    "console_3",
+    "console_4",
+    "console_5",
+    "graphics_card_1",
+    "graphics_card_2",
+    "hairdryer_1",
+    "headphones_1",
+    "headphones_2",
+    "headphones_3",
+    "headphones_4",
+    "headphones_5",
+    "phone_1",
+    "phone_2",
+    "phone_3",
+    "phone_4",
+    "phone_5",
+    "toaster_1"
+   ],
+   "poi": [
+    "Electronics Store"
+   ]
+  },
+  "Equipment": {
+   "items": [
+    "armor_plate_1",
+    "equip_carbine_1",
+    "equip_carbine_2",
+    "equip_carbine_3",
+    "equip_carbine_4",
+    "gun_grease_1",
+    "gun_grease_2",
+    "gun_grease_3",
+    "gunpowder_1",
+    "gunpowder_2",
+    "gunpowder_3",
+    "rc556_m1",
+    "rc556_m2",
+    "rc556_m3",
+    "vest1_m1",
+    "vest2_m1",
+    "vest3_m1",
+    "vest4_m1",
+    "vest5_m1",
+    "weapon_cleaning_1",
+    "weapon_cleaning_2",
+    "weapon_cleaning_3",
+    "weaponparts_box_1",
+    "weapon_trinket_1",
+    "weapon_trinket_2",
+    "weapon_trinket_3",
+    "weapon_trinket_4",
+    "weapon_trinket_5",
+    "weapon_trinket_6",
+    "weapon_trinket_7"
+   ],
+   "poi": [
+    "Equipment Store",
+    "Gun Shop",
+    "Police Station"
+   ]
+  },
+  "Alcohol & tobacco": {
+   "items": [
+    "alcohol_1",
+    "alcohol_2",
+    "alcohol_3",
+    "alcohol_4",
+    "alcohol_5",
+    "alcohol_6",
+    "alcohol_7",
+    "alcohol_8",
+    "alcohol_9",
+    "alcohol_10",
+    "alcohol_11",
+    "alcohol_12",
+    "alcohol_13",
+    "alcohol_14",
+    "alcohol_15",
+    "cigar_1",
+    "cigar_2",
+    "cigar_3"
+   ],
+   "poi": [
+    "Convenience Store",
+    "Café",
+    "Gas Station",
+    "Hotel",
+    "Strip Club"
+   ]
+  },
+  "Pharmacy": {
+   "items": [
+    "afak_1",
+    "injector_1",
+    "painkiller_1",
+    "pharma_pack_1",
+    "revive_item",
+    "vial_1",
+    "vial_2",
+    "vial_3",
+    "vial_4",
+    "vial_5",
+    "vial_6",
+    "vial_7"
+   ],
+   "poi": [
+    "Pharmacy"
+   ]
+  },
+  "Statuettes & antiques": {
+   "items": [
+    "antique_1",
+    "antique_2",
+    "antique_3",
+    "antique_4",
+    "antique_5",
+    "antique_6",
+    "antique_set_1",
+    "egg_faberge_1",
+    "picture_tube_1"
+   ],
+   "poi": [
+    "Art Gallery",
+    "Cottage / Mansion"
+   ]
+  },
+  "Car parts": {
+   "items": [
+    "car_device_1",
+    "car_device_2",
+    "car_device_3",
+    "car_device_4",
+    "car_device_5",
+    "car_device_6",
+    "car_parts_1",
+    "car_parts_2",
+    "car_parts_3",
+    "car_parts_4",
+    "car_parts_5",
+    "car_parts_6",
+    "car_parts_7",
+    "car_parts_8",
+    "car_trinket_1",
+    "car_trinket_2",
+    "car_trinket_3",
+    "car_trinket_4",
+    "car_trinket_5",
+    "car_trinket_6"
+   ],
+   "poi": [
+    "Gas Station",
+    "Cottage / Mansion"
+   ]
+  },
+  "Drugs": {
+   "items": [
+    "drugs_1",
+    "drugs_2",
+    "drugs_3",
+    "drugs_4",
+    "drugs_5",
+    "drugs_6",
+    "drugs_bricket_1"
+   ],
+   "poi": [
+    "Police Station",
+    "Cottage / Mansion",
+    "Art Gallery",
+    "Gas Station"
+   ]
+  },
+  "Ammo": {
+   "items": [
+    "grenade_launcher_shell_1",
+    "mp_ammo_1",
+    "pistol_ammo_1",
+    "rifle_ammo_1",
+    "shotgun_ammo_1"
+   ],
+   "poi": [
+    "Gun Shop"
+   ]
+  },
+  "Grenades": {
+   "items": [
+    "flash_grenade_1",
+    "frag_grenade_1",
+    "gas_grenade_1",
+    "smoke_grenade_1"
+   ],
+   "poi": [
+    "Police Station"
+   ]
+  },
+  "Gold (bank)": {
+   "items": [
+    "gold_bar_1"
+   ],
+   "poi": [
+    "Bank"
+   ]
+  },
+  "Trash cans": {
+   "items": [
+    "baseball_card_1",
+    "baseball_card_2",
+    "baseball_card_3",
+    "baseball_card_4",
+    "baseball_card_5",
+    "baseball_card_6",
+    "comics_1",
+    "comics_2",
+    "comics_3",
+    "comics_4",
+    "comics_5",
+    "journal_1",
+    "journal_2",
+    "journal_3",
+    "journal_4",
+    "journal_5",
+    "poker_cards_1",
+    "poker_cards_2",
+    "poker_cards_3",
+    "poker_cards_4",
+    "poker_cards_5",
+    "toy_1",
+    "toy_2",
+    "toy_3",
+    "toy_4",
+    "toy_5"
+   ],
+   "poi": [
+    "Street trash cans",
+    "Art Gallery",
+    "Hotel",
+    "Cottage / Mansion",
+    "Strip Club"
+   ],
+   "note": "robrunwiki says trash cans; metaforge says Art & antiques spots (Art Gallery, all 3 hotels, mansions/cottages, Strip Club), checked 2026-11-28"
+  }
+ },
+ "_note_ids": "Item ids follow robrun.info. Wiki-only items with no robrun.info page: Tactical Flashlight, Lucky Coupon."
+}

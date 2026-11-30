@@ -1,0 +1,17 @@
+# Old exports (60 MB, already copied elsewhere; git history replaces them)
+*.zip
+
+# Hand-made before/after copies; git history does this job now
+**/backup/
+
+# Python and OS junk
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Never commit secrets if any are added later
+.env
+*.key
+*.pem
