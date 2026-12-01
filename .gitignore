@@ -15,3 +15,8 @@ desktop.ini
 .env
 *.key
 *.pem
+
+# Drop logger: keep log.csv / observations.csv / results, not the screenshots
+drop-logs/**/*.png
+drop-logs/**/*.jpg
+drop-logs/**/review.zip
