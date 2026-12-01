@@ -1,0 +1,52 @@
+id,name,rarity,category,sources_now,source_kind,probably_also_at,why,confidence,collection_sets
+burner_1,Camping Stove,Uncommon,valuables,(none in raid),City dealer (buy),Equipment Store,Tim found it in raid at the Equipment Store (2026-11-29),confirmed by Tim,Additional: Camping
+lighter_1,Snap-Snap Lighter,Uncommon,valuables,(none in raid),City dealer (buy),Equipment Store,Tim found it in raid at the Equipment Store (2026-11-29),confirmed by Tim,Additional: Camping
+condoms_1,Burex Condoms,Uncommon,valuables,(none in raid),City dealer (buy),Convenience Store; Pharmacy; Strip Club,sold by Comics & Alcohol/Comics and Liquor/Medical Supplies/Medicine Dealer; same item family drops there,strong,Additional: Medical
+condoms_2,Context Condoms,Uncommon,valuables,(none in raid),City dealer (buy),Convenience Store; Pharmacy; Strip Club,sold by Comics & Alcohol/Comics and Liquor/Medical Supplies/Medicine Dealer; same item family drops there,strong,
+laptop_1,AIR-P Laptop,Uncommon,valuables,(none in raid),City dealer (buy),Electronics Store,sold by Electronics Dealer; same item family drops there,strong,Basic: Electronics
+laptop_3,HUBRID Laptop,Epic,valuables,(none in raid),City dealer (buy),Electronics Store,sold by Electronics Dealer; same item family drops there,strong,Special #4
+laptop_2,Utab Laptop,Uncommon,valuables,(none in raid),City dealer (buy),Electronics Store,sold by Electronics Dealer; same item family drops there,strong,
+equipment_4,Field Ration,Uncommon,valuables,(none in raid),City dealer (buy),Equipment Store,sold by Armor Dealer; same item family drops there,strong,Basic: Equipment
+equipment_1,Laser Rangefinder,Uncommon,valuables,(none in raid),City dealer (buy),Equipment Store,sold by Armor Dealer; same item family drops there,strong,Basic: Equipment
+armor_plate_2,Steel Plate,Legendary,gear,(none in raid),Bought / researched,Equipment Store; Gun Shop; Police Station,sold by Armor Dealer; same item family drops there,strong,
+lighter_2,Lerrou Lighter,Uncommon,valuables,(none in raid),City dealer (buy),Equipment Store; Hotel,sold by Armor Dealer; same item family drops there,strong,
+injector_2,Injector,Legendary,gear,(none in raid),Bought / researched,Pharmacy,sold by Medical Supplies Dealer; same item family drops there,strong,
+painkiller_2,Painkillers,Epic,gear,(none in raid),Bought / researched,Pharmacy,sold by Medical Supplies Dealer; same item family drops there,strong,
+pharma_tools_1,Thermometer,Uncommon,valuables,(none in raid),City dealer (buy),Pharmacy,sold by Medical Supplies/Medicine Dealer; same item family drops there,strong,Additional: Medical
+action_camera_2_cumulative,Action Camera,Epic,tools,(none in raid),Bought / researched,Electronics Store,sold by Electronics Dealer,medium,
+action_camera_1_cumulative,Action Camera,Uncommon,tools,(none in raid),Bought / researched,Electronics Store,sold by Electronics Dealer,medium,
+tablet_1_cumulative,Code Tablet,Epic,tools,(none in raid),Bought / researched,Electronics Store,sold by Electronics Dealer,medium,
+usb_1_cumulative,USB Hacking Tool,Legendary,tools,(none in raid),Bought / researched,Electronics Store,sold by Electronics Dealer,medium,
+lockpick_1,Lockpick,Uncommon,tools,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+backpack_4,Sports Bag,Legendary,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+backpack_3,Sports Bag,Epic,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+backpack_2,Sports Bag,Uncommon,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+belt_4,Versatile Pouch,Legendary,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+belt_3,Versatile Pouch,Epic,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+belt_2,Versatile Pouch,Uncommon,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+belt_1,Versatile Pouch,Common,gear,(none in raid),Bought / researched,Equipment Store,sold by Armor Dealer,medium,
+blade_1,Imperial Collectible Knife,Uncommon,valuables,Hotel; Jewelry Store,POI loot,Gun Shop,sold by Arms Dealer,medium,Additional: Weapons
+picture_tube_2,Painting,Epic,valuables,(none in raid),Random container drop (anywhere),Art Gallery; Cottage / Mansion,same item family drops there,weak,
+perfume_5,DUCHEE Perfume,Legendary,valuables,(none in raid),Random container drop (anywhere),Cottage / Mansion,same item family drops there,weak,Unique #1
+perfume_1,Infinity Perfume,Epic,valuables,(none in raid),Random container drop (anywhere),Cottage / Mansion,same item family drops there,weak,
+perfume_4,LACROCAS Perfume,Epic,valuables,(none in raid),Random container drop (anywhere),Cottage / Mansion,same item family drops there,weak,Special #7
+perfume_3,Trio Perfume,Uncommon,valuables,(none in raid),Random container drop (anywhere),Cottage / Mansion,same item family drops there,weak,
+laptop_5,Msr Pro Laptop,Exotic,valuables,(none in raid),Random container drop (anywhere),Electronics Store,same item family drops there,weak,
+laptop_6,Sus Vilo Laptop,Epic,valuables,(none in raid),Random container drop (anywhere),Electronics Store,same item family drops there,weak,
+burner_3,High-precision Stove,Legendary,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,Unique #3
+equipment_6,K9 Body Armor,Legendary,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+equipment_7,Modern Tactical Binoculars,Legendary,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,Unique #4
+equipment_12,Portable Ew System,Exotic,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+equipment_5,Powerful Flashlight,Epic,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+equipment_10,Premium Multitool,Epic,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,Special #9
+equipment_8,Tactical Binoculars,Epic,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+equipment_9,Tactical Multitool,Uncommon,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+equipment_3,Thermal Imager,Epic,valuables,(none in raid),Random container drop (anywhere),Equipment Store,same item family drops there,weak,
+lighter_4,Clipper Lighter,Epic,valuables,(none in raid),Random container drop (anywhere),Hotel,same item family drops there,weak,
+vinyl_2,Golden Disc,Exotic,valuables,(none in raid),Random container drop (anywhere),Hotel,same item family drops there,weak,
+lighter_5,SkyDragon Lighter,Legendary,valuables,(none in raid),Random container drop (anywhere),Hotel,same item family drops there,weak,Unique #1
+pharma_tools_5,Dental Loupes,Legendary,valuables,(none in raid),Random container drop (anywhere),Pharmacy,same item family drops there,weak,Unique #9
+pharma_tools_3,Glucometer,Epic,valuables,(none in raid),Random container drop (anywhere),Pharmacy,same item family drops there,weak,Special #5
+pharma_tools_2,Microscope,Exotic,valuables,(none in raid),Random container drop (anywhere),Pharmacy,same item family drops there,weak,
+pharma_tools_6,Ophthalmoscope,Uncommon,valuables,(none in raid),Random container drop (anywhere),Pharmacy,same item family drops there,weak,Basic: Medical
+condoms_5,Playgirl Condoms,Legendary,valuables,(none in raid),Random container drop (anywhere),Pharmacy; Strip Club,same item family drops there,weak,Unique #5

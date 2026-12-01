@@ -1,0 +1,92 @@
+<style>
+.lk-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font-size:14px}
+.lk-hd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.lk-hd img{width:96px;height:80px;object-fit:contain;border-radius:10px;padding:4px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 60%,transparent),color-mix(in srgb,var(--rc) 18%,transparent))}
+.lk-nm{font-size:19px;font-weight:700;line-height:1.15}
+.lk-meta{font-size:12.5px;color:var(--mute);margin-top:3px}
+.lk-v{display:inline-block;margin-top:6px;font-weight:800;font-size:12.5px;letter-spacing:.05em;padding:3px 10px;border-radius:7px;color:#fff;background:var(--c)}
+.lk-sec{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.lk-lab{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin-bottom:6px;font-weight:700}
+.lk-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lk-prices div{background:var(--bg);border-radius:8px;padding:6px 9px;min-width:0}.lk-prices b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.lk-prices span{font-size:11px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-prices .na b{color:var(--mute);font-weight:500;font-size:13px}
+.lk-chips{display:flex;flex-wrap:wrap;gap:5px}.lk-chips span{font-size:12px;padding:2px 9px;border-radius:12px;border:1px solid var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.lk-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}.lk-row small{color:var(--mute)}
+.lk-unl{font-size:13px;line-height:1.5}.lk-unl b{font-weight:600}
+.lk-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lk-acts button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lk-src{font-size:12px;color:var(--mute);margin-top:6px}
+.mocktag{position:fixed;left:16px;bottom:14px;z-index:99;background:#4d8dff;color:#fff;font:600 13px/1.2 -apple-system,"Segoe UI",sans-serif;padding:7px 12px;border-radius:9px;box-shadow:0 4px 14px #0006}
+.lkA{position:absolute;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) 400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000a;overflow:hidden}
+.lkA .res{padding:6px;border-right:1px solid var(--line)}
+.lkA .r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:9px}
+.lkA .r.on{background:color-mix(in srgb,var(--have) 22%,transparent)}
+.lkA .r img{width:44px;height:36px;object-fit:contain}.lkA .r .n{font-weight:600}.lkA .r .s{font-size:11.5px;color:var(--mute)}
+.lkA .r .v{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;color:#fff;background:var(--c)}
+.lkA .lk-card{border:0;border-radius:0;max-height:640px;overflow:auto}
+.lkA .ft{grid-column:1/-1;font-size:11.5px;color:var(--mute);padding:6px 12px;border-top:1px solid var(--line)}
+.lkB{position:absolute;z-index:50;width:380px;box-shadow:0 18px 50px #000a;border-radius:14px}
+.tile.lksel{outline:3px solid var(--have);outline-offset:2px}
+body.lkC main{margin-right:420px}
+.lkC-d{position:fixed;right:0;top:0;bottom:0;width:420px;z-index:40;background:var(--bg);border-left:1px solid var(--line);box-shadow:-10px 0 30px #0005;display:flex;flex-direction:column}
+.lkC-d .h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lkC-d .h input{flex:1;font:inherit;font-size:16px;padding:8px 11px;border-radius:9px;border:2px solid var(--have);background:var(--panel);color:var(--ink)}
+.lkC-d .h button{font:inherit;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.lkC-d .b{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.hist{display:flex;flex-wrap:wrap;gap:6px}.hist span{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mini div{text-align:center;font-size:10.5px;color:var(--mute)}.mini img{width:100%;height:42px;object-fit:contain;border-radius:6px;background:color-mix(in srgb,var(--rc) 25%,transparent)}
+.lkD{max-width:1180px}
+.lkD .crumb{font-size:13px;color:var(--mute);margin:4px 0 12px}.lkD .crumb a{color:var(--have);text-decoration:none;font-weight:600}
+.lkD .hero{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.lkD .hero img{width:220px;height:170px;object-fit:contain;border-radius:14px;padding:8px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 60%,transparent),color-mix(in srgb,var(--rc) 16%,transparent))}
+.lkD h1{margin:0;font-size:32px;line-height:1.1}.lkD .hm{color:var(--mute);margin-top:6px;font-size:14px}
+.lkD .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.lkD .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.lkD .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.lkD .big div{background:var(--bg);border-radius:10px;padding:9px 12px}.lkD .big b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.lkD .big span{font-size:12px;color:var(--mute)}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chain .c{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}.chain .c.me{border-color:var(--have);box-shadow:inset 0 0 0 1px var(--have)}.chain img{width:34px;height:28px;object-fit:contain}.chain .ar{color:var(--mute)}
+</style>
+<script>
+(()=>{
+const M=(location.hash.slice(1)||'A');
+document.querySelector('#tItems').style.display='none';
+const by=Object.fromEntries(DATA.items.map(i=>[i.n.toLowerCase(),i]));
+const buyBy=Object.fromEntries(DATA.buy.map(i=>[i.n.toLowerCase(),i]));
+const get=n=>{const k=n.toLowerCase();const a=by[k]||buyBy[k];return a?{...a,poi:a.poi||[],sets:a.sets||[],t:a.t||[],p:a.p,x:CAT[k]||{}}:null};
+function vd(i){if(i.sets.length)return['KEEP','var(--keep)'];if((i.p||0)>=th)return['SELL','var(--sell)'];return['DROP','var(--drop)']}
+const fm=n=>n==null?'—':'$'+n.toLocaleString();
+const pb=(lab,val,na)=>`<div class="${val==null?'na':''}"><span>${lab}</span><b>${val==null?na:fm(val)}</b></div>`;
+function prices(i){const x=i.x;return `<div class="lk-prices">${pb('Sells for',i.p,'—')}${pb(x.dl?'City dealer · '+x.dl.split(' / ')[0]:'City dealer',x.dp,'Not sold')}${pb('Trade Laptop'+(x.tier?' · tier '+x.tier:''),x.bp,'Not on laptop')}${pb('Research'+(x.tree?' · '+x.tree.replace('’s Tree',''):''),x.res,'—')}</div>`}
+function where(i){const x=i.x;const ch=(i.poi.length?i.poi:[]).map(p=>`<span style="--pc:${pc(p)}">${p===ANY?'Anywhere (safes, cabinets)':p}</span>`).join('');
+ const tb=(x.tabs||[]).map(([t,n])=>`<div class="lk-row"><span>${t} table</span><small>${n?'1 of '+n+' items · '+(100/n).toFixed(1)+'% per roll':''}</small></div>`).join('');
+ return `${ch?`<div class="lk-chips">${ch}</div>`:'<div class="lk-src">Not found as loot</div>'}${tb?`<div style="margin-top:7px">${tb}</div>`:''}<div class="lk-src">Source: ${x.src||i.k||'—'}${x.bld&&x.bld.length?' · fixed spot: '+x.bld.join(', '):''}</div>`}
+function unl(i){const x=i.x;if(!x.unl&&!(x.next||[]).length)return '';return `<div class="lk-sec"><div class="lk-lab">Unlock path</div><div class="lk-unl">${x.unl?'Research <b>'+x.unl+'</b> first':''}${x.unl&&x.next.length?'<br>':''}${x.next.length?'Unlocks <b>'+x.next.join(', ')+'</b>':''}</div></div>`}
+function sets(i){if(!i.sets.length)return '';return `<div class="lk-sec"><div class="lk-lab">Collection sets</div>${i.sets.map(l=>{const s=setByLabel[l];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());return `<div class="lk-row"><span>${l}${p&&p.qty>1?' <small>× '+p.qty+'</small>':''}</span><small>${s?s.reward+' · '+s.parts.length+' items':''}</small></div>`}).join('')}</div>`}
+function card(i,extra){const[v,c]=vd(i);
+return `<div class="lk-card" style="--rc:var(--r-${i.r})"><div class="lk-hd"><img src="${i.img}" alt=""><div><div class="lk-nm" style="color:var(--r-${i.r})">${i.n}</div><div class="lk-meta">${i.r} · ${i.x.ty||''} · ${i.sz||''}${i.st?' · stacks '+i.st:''}</div><span class="lk-v" style="--c:${c}">${v}${i.sets.length?' · set item':''}</span></div></div>
+<div class="lk-sec">${prices(i)}</div><div class="lk-sec"><div class="lk-lab">Where it's found</div>${where(i)}</div>${unl(i)}${sets(i)}${extra||''}</div>`}
+const tag=t=>{const d=document.createElement('div');d.className='mocktag';d.textContent=t;document.body.appendChild(d)};
+window.__mock=()=>{
+if(M==='A'){tag('Option A · Search dropdown in the top box');const q=document.querySelector('#q');q.value='bottle';
+ const L=DATA.items.filter(i=>i.n.toLowerCase().includes('bottle')).sort((a,b)=>b.sets.length-a.sets.length||b.p-a.p).slice(0,9);const on=Math.max(0,L.findIndex(i=>i.n==='Severka Bottle'));
+ const r=q.getBoundingClientRect();const d=document.createElement('div');d.className='lkA';d.style.left=r.left+'px';d.style.top=(r.bottom+6+scrollY)+'px';d.style.width='900px';
+ d.innerHTML=`<div class="res">${L.map((i,k)=>{const[v,c]=vd(i);return `<div class="r${k==on?' on':''}" style="--rc:var(--r-${i.r})"><img src="${i.img}"><div><div class="n" style="color:var(--r-${i.r})">${i.n}</div><div class="s">${i.r} · sells ${fm(i.p)}${i.b?' · 🛒 '+fm(i.b):''}</div></div><span class="v" style="--c:${c}">${v}</span></div>`}).join('')}</div>${card(get(L[on].n),'<div class="lk-acts"><button>Show on Wall</button><button>Pin its set</button><button>+ Add to bag</button></div>')}<div class="ft"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> show on Wall · <kbd>Esc</kbd> close · <kbd>/</kbd> from any tab. The tab behind keeps its own filters.</div>`;
+ document.body.appendChild(d);}
+if(M==='B'){tag('Option B · Click any tile for a detail card');const ts=[...document.querySelectorAll('#wall .tile')];const t=ts.find(t=>{const s=t.querySelector('img')?.getAttribute('src');return DATA.items.some(x=>x.img===s&&x.n==='Severka Bottle')})||ts[3];t.classList.add('lksel');const src=t.querySelector('img').getAttribute('src');const i=get(DATA.items.find(x=>x.img===src).n);
+ const r=t.getBoundingClientRect();const d=document.createElement('div');d.className='lkB';const left=r.right+12+380<innerWidth?r.right+12:r.left-392;d.style.left=left+'px';d.style.top=Math.max(130,Math.min(r.top-40,innerHeight-660))+scrollY+'px';d.innerHTML=card(i,'<div class="lk-acts"><button>Open full page</button><button>Pin its set</button><button>+ Add to bag</button></div>');document.body.appendChild(d);}
+if(M==='C'){tag('Option C · Lookup drawer docked on the right');document.body.classList.add('lkC');const i=get('Assault Body Armor');
+ const d=document.createElement('div');d.className='lkC-d';d.innerHTML=`<div class="h"><input value="assault body"><button>✕</button></div><div class="b">${card(i,'<div class="lk-acts"><button>+ Add to kit</button><button>Open full page</button></div>')}<div><div class="lk-lab">Recent lookups</div><div class="hist"><span>Severka Bottle</span><span>Beat Head Headphones</span><span>AMINA Earrings</span><span>Heavy Body Armor</span></div></div></div>`;document.body.appendChild(d);render();}
+if(M==='D'){tag('Option D · Full page per item (replaces the tab until you go back)');const i=get('Assault Body Armor');const x=i.x;const[v,c]=vd(i);
+ document.querySelector('#wall').hidden=true;document.querySelector('#poibar').style.display='none';
+ const ci=n=>{const o=get(n);return `<div class="c${n===i.n?' me':''}"><img src="${o.img}">${n}</div>`};
+ const chainNames=[x.unl,i.n,...x.next].filter(Boolean);
+ const m=document.createElement('div');m.className='lkD';m.style.setProperty('--rc',`var(--r-${i.r})`);
+ m.innerHTML=`<div class="crumb"><a href="#">← Back to Wall</a> · opened from search</div>
+ <div class="hero"><img src="${i.img}"><div><h1 style="color:var(--r-${i.r})">${i.n}</h1><div class="hm">${i.r} · ${x.ty} (${x.cat}) · size ${i.sz||'—'}${i.st?' · stacks '+i.st:''}</div><span class="lk-v" style="--c:${c};font-size:14px">${v}</span>
+ <div class="big"><div><span>Sells for</span><b>${fm(i.p)}</b></div><div><span>Trade Laptop · tier ${x.tier}</span><b>${fm(x.bp)}</b></div><div><span>Research · ${x.tree}</span><b>${fm(x.res)}</b></div><div><span>City dealer · ${x.dl||'—'}</span><b>${fm(x.dp)}</b></div></div></div></div>
+ <div class="grid"><div class="box"><div class="lk-lab">Where it's found</div>${where(i)}</div>
+ <div class="box"><div class="lk-lab">Unlock path</div><div class="chain">${chainNames.map(ci).join('<span class="ar">→</span>')}</div><div class="lk-src" style="margin-top:10px">Research ${x.unl} first, then pay ${fm(x.res)} in ${x.tree}. After that the laptop sells it for ${fm(x.bp)}.</div></div>
+ <div class="box"><div class="lk-lab">In your plans</div><div class="lk-row"><span>Collection sets</span><small>none</small></div><div class="lk-row"><span>Raid goals checklist</span><small>Tier II · not bought</small></div><div class="lk-row"><span>Current kit</span><small>Body armor slot: Medium</small></div><div class="lk-acts"><button>Equip in kit</button><button>Add to Raid goals</button><button>robrun.info ↗</button></div></div></div>`;
+ document.querySelector('main').prepend(m);}
+};
+})();
+</script>
