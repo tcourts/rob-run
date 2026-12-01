@@ -1,0 +1,220 @@
+<title>Collection Loot Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: single mobile column, three answer sections, each opens with the answer then the evidence */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --fg:#1b1f1c; --muted:#5d665f; --line:#d9ddd6;
+  --accent:#2f6b4f; --accent-soft:#e2eee7; --warn:#9a5b12; --warn-soft:#f6ead8;
+  --bar:#2f6b4f; --bar-bg:#e6e9e3;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --surface:#1a201d; --fg:#e7ebe7; --muted:#9aa59d; --line:#2c3530;
+  --accent:#7cc4a0; --accent-soft:#1f3329; --warn:#e2a95c; --warn-soft:#352819; --bar:#6fb893; --bar-bg:#26302b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a201d; --fg:#e7ebe7; --muted:#9aa59d; --line:#2c3530;
+  --accent:#7cc4a0; --accent-soft:#1f3329; --warn:#e2a95c; --warn-soft:#352819; --bar:#6fb893; --bar-bg:#26302b; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.7rem;font-weight:800}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+.lede{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{font-size:.85rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 12px;border-radius:999px;text-decoration:none}
+nav a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px}
+.q{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.answer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.answer strong{color:var(--accent)}
+ol.route{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:r}
+ol.route li{counter-increment:r;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+ol.route li::before{content:counter(r);font-family:var(--mono);font-size:.85rem;background:var(--accent);color:var(--bg);border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+ol.route b{display:block}
+ol.route span{color:var(--muted);font-size:.9rem}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;flex-direction:column;gap:3px}
+.bar-top{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.bar-top b{font-weight:600}
+.bar-top .v{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.track{height:8px;background:var(--bar-bg);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:4px}
+.bar small{color:var(--muted);font-size:.8rem}
+.note{font-size:.85rem;color:var(--muted)}
+.warnbox{background:var(--warn-soft);color:var(--fg);border-radius:10px;padding:12px 14px;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+.warnbox b{color:var(--warn)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.slot .tag{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tag.lock{color:var(--accent)}
+.tag.open{color:var(--warn)}
+.slot b{font-family:var(--display)}
+.slot span{font-size:.85rem;color:var(--muted)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+details > div{margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+a{color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Collection Loot Plan</h1>
+    <p class="lede">Where to loot first for Collection Table sets, how much the Warehouse holds, and how to lay out set items in storage. Built from the project's loot-table data and community wikis (game v0.7.0, Nov 2026). Not yet checked in game.</p>
+    <nav><a href="#order">Loot order</a><a href="#capacity">Warehouse slots</a><a href="#layout">Storage layout</a><a href="#check">Check in game</a></nav>
+  </header>
+
+  <!-- 1 -->
+  <section id="order">
+    <div class="q">Question 1</div>
+    <h2>What order should I loot POIs in?</h2>
+    <div class="answer">
+      <p><strong>Short answer:</strong> Jewelry stores first, then the Gas Station, then the Loraine Hills cottages and mansion, with trash cans on the way. Those spots hold 21 of the 26 loot items needed for the 10 Special and Unique sets you can finish without random drops.</p>
+    </div>
+
+    <h3>Once Special and Unique sets are unlocked</h3>
+    <ol class="route">
+      <li><div><b>Jewelry Store East + West</b><span>Open necklace, ring and earring spots first. These tables have only 6 or 7 items, so every roll has good odds. Watches next. Display cases last, because none of their set items belong to a set you can finish.</span></div></li>
+      <li><div><b>Gas Station (Downtown)</b><span>Car-parts crates first. Seven needed items in a 20-item table. Then alcohol shelves for Eclipse Bottle and Old Huba Cigars.</span></div></li>
+      <li><div><b>Loraine Hills cottages + Noble's Mansion</b><span>The same car-parts table, plus trash-type spots and statuettes (Deity Statue for Special #8).</span></div></li>
+      <li><div><b>Street trash cans, on every route</b><span>Six needed items, four of them for Unique sets. Fit them between stops.</span></div></li>
+      <li><div><b>Pharmacy</b><span>Only for Cosmetic Ampule. Go once you hold AMINA Earrings and OPALINE Magazine, because that finishes Unique #8.</span></div></li>
+      <li><div><b>Electronics store</b><span>For Special #6 (ZTX Console, DS MAX Headphones), Beat Head Headphones (Unique #6) and PD STATION Laptop (Unique #2).</span></div></li>
+      <li><div><b>Equipment store / gun shop last</b><span>Only 2 needed items (Tactical Carabiner, Drone Controller) in a 30-item table.</span></div></li>
+    </ol>
+    <p class="note"><b>Early game, with a small bag:</b> loot one POI twice in a raid (it resets in about 5 minutes), or two POIs next to each other. The Wall tab now marks items as LOOT ONLY when no city seller has them. Keep those first, and buy the rest from clerks.</p>
+    <p class="note">The Grand Hotel rolls the same jewelry tables plus alcohol and trash items. If it's on your route, it's a good one-stop substitute for steps 1 and 4.</p>
+
+    <h3>Crate value per roll, by container</h3>
+    <p class="note">Value each needed item at its share of the crate ($150k ÷ 3 for Special, $500k ÷ 3 for Unique), then divide by the items in that container's table. Only sets that can be finished without random drops count: Special 1, 2, 4, 6, 8 and Unique 2, 6, 7, 8, 10.</p>
+    <div class="bars" id="bars"></div>
+
+    <div class="warnbox">
+      <b>Two assumptions behind this ranking</b>
+      <p>1. Every item in a table is equally likely. Unique set items are all Legendary and probably drop less often, so the real numbers are lower and favor Special items more than shown.</p>
+      <p>2. We don't have the number of each spot type per building, so this is value per spot opened, not per store.</p>
+    </div>
+
+    <h3>Sets these stops finish fastest</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Set</th><th>Crate</th><th>Where the 3 items come from</th></tr></thead>
+      <tbody>
+        <tr><td>Unique #7</td><td class="n">$500k</td><td>PENARAI Necklace (jewelry) · Royal Motors Emblem (car parts) · MASK Comic Book (trash)</td></tr>
+        <tr><td>Unique #10</td><td class="n">$500k</td><td>Premium Dashcam (car parts) · CollectiToy x TA + Eason McKinley Card (trash)</td></tr>
+        <tr><td>Unique #2</td><td class="n">$500k</td><td>PRIDE Ring (jewelry) · Pit Bull Bobblehead (car parts) · PD STATION Laptop (electronics store)</td></tr>
+        <tr><td>Unique #8</td><td class="n">$500k</td><td>AMINA Earrings (jewelry) · OPALINE Magazine (trash) · Cosmetic Ampule (pharmacy)</td></tr>
+        <tr><td>Special #2</td><td class="n">$150k</td><td>REFIER Necklace + PENARAI Watch (jewelry) · Eclipse Bottle (alcohol)</td></tr>
+        <tr><td>Special #8</td><td class="n">$150k</td><td>Car Perfume + Racer Keychain (car parts) · Deity Statue (statuettes)</td></tr>
+        <tr><td>Special #4</td><td class="n">$150k</td><td>Steering Wheel + Dashcam (car parts) · HUBRID Laptop (clerk, $48k)</td></tr>
+      </tbody>
+    </table></div>
+
+    <details>
+      <summary>Before Special sets unlock (Basic + Additional only)</summary>
+      <div>
+        <p><b>Start at the Gas Station.</b> Its car-parts and alcohol spots cover four $50k sets at once: Car and Alcohol, Basic and Additional. The loot-only items for those sets all drop there: Spark Plugs, Cheap Car Stereo, Affordable Dashcam, Hanging Dice, Happy Forester and Diamond Breeze, plus the Car Parts and Alcohol fillers.</p>
+        <p><b>Then pick up fillers:</b> Costume Jewelry from jewelry stores or the Grand Hotel, Carabiner Sets and Weapon Parts from equipment and gun shops (also Gyroscope and Modern Compass for Additional Weapons), Medications from pharmacies and Electronics from electronics stores.</p>
+        <p><b>Buy the rest from clerks if you can reach them.</b> Seven of these sets can be bought outright for $5.7k to $12.1k each, and each pays a $50k crate.</p>
+        <p class="note">Basic Medical needs an Ophthalmoscope, which only drops at random. Leave that set for last.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2 -->
+  <section id="capacity">
+    <div class="q">Question 2</div>
+    <h2>How many storage containers fit in the Warehouse?</h2>
+    <div class="answer">
+      <p><strong>13: 6 storage slots and 7 shelving slots.</strong> One wiki gives that number (wikily.gg, 17 Nov 2026 update). Two others only say it "adds a lot of storage slots", so please confirm it in game.</p>
+      <p class="note">Which furniture goes in which slot is my inference. In the game files, safes and nightstands are named "storage" and racks and security cabinets are named "shelving".</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Furniture</th><th>Slot</th><th>Holds</th><th>Raider needs key?</th></tr></thead>
+      <tbody>
+        <tr><td>Small Safe</td><td>Storage</td><td>6×9 item grid</td><td>Yes, Master Key</td></tr>
+        <tr><td>Small Nightstand</td><td>Storage</td><td>6×9 item grid</td><td>No</td></tr>
+        <tr><td>Small Security Cabinet</td><td>Shelving</td><td>6 cargo slots</td><td>Yes, Master Key</td></tr>
+        <tr><td>Small Rack</td><td>Shelving</td><td>6 cargo slots</td><td>No</td></tr>
+        <tr><td>Medium / Large versions</td><td>Same</td><td>Unknown</td><td>Same as small</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Racks and cabinets hold only cargo, such as collection crates and category crates. Set items are regular items, so they go in safes or nightstands. The Warehouse costs $100k plus $130k research after the Workshop, and has base defense 10 with 15 fuse slots.</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="layout">
+    <div class="q">Question 3</div>
+    <h2>How should I organize collection loot?</h2>
+    <div class="answer">
+      <p><strong>Use one container per set tier, and lock up the valuable tiers.</strong> One copy of every set item takes about 150 grid cells, and a Small Safe holds 54. That works out to roughly one container each for Unique, Special and Basic + Additional items.</p>
+    </div>
+
+    <h3>Storage slots (6)</h3>
+    <div class="grid">
+      <div class="slot"><div class="tag lock">Safe · locked</div><b>Unique set items</b><span>30 items, 40 cells. Legendary items don't stack and fence for $17k to $35k each. If you buy a bigger safe, put it here first.</span></div>
+      <div class="slot"><div class="tag lock">Safe · locked</div><b>Special set items</b><span>29 items, about 43 cells. Epic items stack to 3, so spare copies fit in the same cell.</span></div>
+      <div class="slot"><div class="tag open">Nightstand · open</div><b>Basic set items + fillers</b><span>Items fence for $150 to $700, so theft costs little. Fillers stack to 50, so one cell holds 20.</span></div>
+      <div class="slot"><div class="tag open">Nightstand · open</div><b>Additional set items</b><span>Same as Basic. Together the two tiers take 64 cells, a little over one grid.</span></div>
+      <div class="slot"><div class="tag lock">Safe · locked</div><b>Spares</b><span>Extra copies of set items. The table gives you a random set each time and uses up the items you hand in, so spares let you finish the next set right away.</span></div>
+      <div class="slot"><div class="tag open">Nightstand · open</div><b>Raid kit</b><span>Meds, ammo, plates and tools.</span></div>
+    </div>
+
+    <h3>Shelving slots (7)</h3>
+    <div class="grid">
+      <div class="slot"><div class="tag lock">Security cabinet · locked</div><b>Collection crates</b><span>Rare ($150k) and Unique ($500k) crates first, then $50k crates. Don't leave these on open racks.</span></div>
+      <div class="slot"><div class="tag lock">Security cabinet · locked</div><b>High-value cargo</b><span>Valuable Cargo, Jewelry Box and similar.</span></div>
+      <div class="slot"><div class="tag open">Racks · open (up to 5)</div><b>Low-value cargo</b><span>Category crates (alcohol, electronics, spare parts) waiting for the workbench or a sale.</span></div>
+    </div>
+
+    <h3>Inside each container</h3>
+    <ul>
+      <li>Give each set its own block, in set-number order (Unique #1, #2 and so on).</li>
+      <li>Leave an empty cell where a missing item goes. The gaps then show your shopping list at a glance, and a full block means the set is ready to hand in.</li>
+      <li>Turn in a set as soon as it's complete, then sell or open the crate. Items in storage can be stolen in a base raid. A crate turns into cash when you sell it, and cash in the bank can't be stolen.</li>
+    </ul>
+  </section>
+
+  <section id="check">
+    <div class="q">Please check in game</div>
+    <h2>Things I couldn't find</h2>
+    <ul>
+      <li>Your Warehouse slot count. Is it 6 storage plus 7 shelving, and which furniture fits which slot?</li>
+      <li>Grid or cargo size of the Medium and Large safe, nightstand, rack and security cabinet.</li>
+      <li>Do collection crates sell for more at a higher Smuggler level? That decides whether to hold crates or sell them right away.</li>
+      <li>Still open from before: can trash cans be searched unmasked, and can clerks be reached mid-raid?</li>
+    </ul>
+    <p class="note">Sources: project loot-table data from ROB RUN Wiki (robrunwiki.com, game v0.7.0) and robrun.info; <a href="https://wikily.gg/rob-run/base-items/warehouse-storage-building-1">wikily.gg Warehouse</a>; <a href="https://robrunwiki.com/en/mechanics/building-plan/">robrunwiki.com building plan</a>; <a href="https://robrun-wiki.com/en/wiki/construction/warehouse/">robrun-wiki.com Warehouse</a>; <a href="https://gamerouteguides.com/guides/rob-run-store-cargo/">GameRoute cargo guide</a>.</p>
+  </section>
+</div>
+
+<script>
+const rows=[
+ ["Necklaces","Jewelry stores, hotel",36111,"REFIER (S2), PENARAI (U7) · 2 of 6"],
+ ["Car parts","Gas station, cottages, mansion",35000,"7 of 20: Dashcam, Steering Wheel, Car Perfume, Racer Keychain, Premium Dashcam, Royal Motors Emblem, Pit Bull"],
+ ["Rings","Jewelry stores, hotel",30952,"MAFFI (S6), PRIDE (U2) · 2 of 7"],
+ ["Trash cans","Street, hotel, cottages",29487,"6 of 26: Eason McKinley, MASK, OPALINE, CollectiToy x TA, Mystic Deck, CollectiToy #3"],
+ ["Earrings","Jewelry stores, hotel",27778,"AMINA (U8) · 1 of 6"],
+ ["Pharmacy","Pharmacies",15152,"Cosmetic Ampule (U8) · 1 of 11"],
+ ["Electronics","Electronics stores",12121,"ZTX, DS MAX (S6), Beat Head (U6) · 3 of 22"],
+ ["Equipment","Equipment, gun shops, police",11111,"Tactical Carabiner, Drone Controller (U6) · 2 of 30"],
+ ["Watches","Jewelry stores, hotel",8333,"PENARAI Watch (S2) · 1 of 6"],
+ ["Alcohol & tobacco","Conv. stores, cafés, gas station",5556,"Eclipse (S2), Old Huba (S1) · 2 of 18"],
+ ["Statuettes","Cottages, mansion, gallery",5556,"Deity Statue (S8) · 1 of 9"],
+ ["Jewelry display cases","Jewelry stores, hotel",0,"No items for sets you can finish"]
+];
+const max=rows[0][2], el=document.getElementById("bars");
+el.innerHTML=rows.map(r=>`<div class="bar"><div class="bar-top"><b>${r[0]}</b><span class="v">$${Math.round(r[2]/1000)}k</span></div><div class="track"><div class="fill" style="width:${(r[2]/max*100).toFixed(1)}%"></div></div><small>${r[1]} · ${r[3]}</small></div>`).join("");
+</script>

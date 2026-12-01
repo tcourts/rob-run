@@ -2,6 +2,10 @@
 
 **In raid:** open `keep-or-drop.html`. Type an item name (press / to jump to the search box) and it shows KEEP (needed for a set you haven't finished), HAVE, SELL (worth at least your threshold) or DROP. Use the Set tracker tab to tick off set items you already own; ticks are saved in that browser.
 
+**Wall tab:** set items you can only get in a raid show a yellow LOOT ONLY badge; items a city clerk sells show 🛒 and the clerk price. "Hide clerk-buyable items" leaves only the loot-only ones (remembered in that browser).
+
+**Loot order and Warehouse storage plan:** `../collections/loot-order-warehouse.html`.
+
 Open `gallery.html` in a browser. It must sit next to the `images/` folder.
 
 - `gallery.html`: every item with its image, price, size, stack, POI types and collection sets, plus a table of loot pool size per POI type (smallest first). Filters for POI, source, category, rarity, for sale, and collection sets.

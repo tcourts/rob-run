@@ -67,6 +67,7 @@ main{padding:10px 16px 40px}
 .tile.city img{height:calc(var(--tile,150px)*.56)}.tile.city .cap{font-size:10.5px}
 .tile.guess{opacity:.62;border-style:dashed}.tile .gq{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}.tile .seen{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:700;background:#1d7a46;color:#fff;border-radius:8px;padding:1px 6px}
 .lk-guess{font-size:13px;margin-top:7px;padding:5px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--mute)}.lk-guess b{color:var(--ink)}.lk-chips span.mine{border-style:solid;font-weight:650}.lk-chips span.mine button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:12px}.lk-found{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;flex-wrap:wrap}.lk-found select{font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.lk-found button{font:inherit;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.lkA .lk-found{display:none}
+.tile .lo{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;background:#f2c14e;color:#1a1300;border-radius:8px;padding:1px 6px}.cbar button.hb[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#1a1300}
 .tile .buy{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}
 .band{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}.band:first-of-type{margin-top:4px}.band::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 70%,transparent),transparent)}.band i{font-style:normal;opacity:.7;font-weight:600}
 .rails{display:flex;flex-direction:column;gap:10px}.rail{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.rl{position:sticky;top:calc(var(--toph,64px) + 50px);border-left:4px solid var(--rc);padding:4px 0 4px 10px;color:var(--rc);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.rl b{display:block;font-size:30px;line-height:1;letter-spacing:0}
@@ -415,7 +416,7 @@ document.documentElement.style.setProperty('--toph',document.querySelector('.top
 $('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
 const CNAME={'Trash cans':'Collectibles (art & antiques)','Jewelry (display cases)':'Jewelry display cases'};
 const DRAW='Drawers, cabinets, safes',FIXED='Fixed spots';
-let cont='',hideHave=false,lastPoi=null;
+let cont='',hideHave=false,lastPoi=null,hideBuy=store.get('rr_hidebuy',false);
 const GUESS='Probably here (unconfirmed)',MINE='Your sightings';
 function groupsOf(i){if(!poi||poi===ANY)return[];if(!i.poi.includes(poi)&&(i.lkp||[]).includes(poi))return[GUESS];if((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi))return[MINE];if(i.poi.includes(ANY)&&!i.poi.includes(poi))return[DRAW];const g=i.t.filter(t=>(DATA.tables[t]||[]).includes(poi)).map(t=>CNAME[t]||t);return g.length?g:[FIXED]}
 let tileSz=+store.get('rr_tile',150)||150;const setTile=v=>{tileSz=Math.max(90,Math.min(280,+v||150));$('#wall').style.setProperty('--tile',tileSz+'px')};
@@ -425,10 +426,10 @@ $('#wall').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.valu
 function renderWall(){setTile(tileSz);const q=$('#q').value.trim().toLowerCase();
 if(lastPoi!==poi){cont='';lastPoi=poi}
 const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
-let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length))));
+let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!i.b))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
-const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:''}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
+const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
 const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
@@ -440,7 +441,7 @@ const cm=r.filter(i=>i.r==='Common').sort(RS);
 if(cm.length||c.length)h=band('Common',cm.length&&c.length?'Common · buyable in the city':cm.length?'Common':'Buyable in the city',cm.length+c.length,cm.map(tile).join('')+c.map(tile).join(''))+h;
 return h};
 const title=q?`Matches for “${$('#q').value.trim()}”`:(poi||'All stores')+(rar&&!q?` · ${rar} only`:'');
-const hh='';
+const nb=L.filter(i=>i.b).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide set items you can also buy from a city clerk">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
 const grouped=poi&&poi!==ANY&&!q;
 if(!grouped){L.sort(srt);$('#wall').innerHTML=`<div class="wallhead"><b>${title}</b><span class="sub">${L.length} items to extract with. Anything not shown here: sell it.</span>${TSZ()}</div><div class="cbar">${hh}</div>`+(L.length?shelves(L):'<div class="empty">Nothing to keep here. Sell it all.</div>');return}
 const G={};DATA.items.filter(i=>i.sets.length&&onWall(i)).forEach(i=>groupsOf(i).forEach(g=>G[g]=G[g]||[]));L.forEach(i=>groupsOf(i).forEach(g=>G[g].push(i)));
@@ -449,7 +450,7 @@ if(cont&&!G[cont])cont='';
 const shown=cont?[cont]:order;const n=new Set(shown.flatMap(g=>G[g])).size;
 const bar=`<div class="cbar"><span class="lab">Opening:</span><button data-c="" aria-pressed="${!cont}"><kbd>0</kbd>Any container<span class="cnt">${new Set(L).size}</span></button>`+order.map((g,k)=>`<button data-c="${g}" aria-pressed="${cont===g}">${k<9?`<kbd>${k+1}</kbd>`:''}${g}<span class="cnt">${G[g].length}</span></button>`).join('')+hh+`</div>`;
 $('#wall').innerHTML=`<div class="wallhead"><b>${title}${cont?' · '+cont:''}</b><span class="sub">${n} items to extract with. Anything not shown here: sell it.</span>${TSZ()}</div>`+bar+(n?shelves(shown.flatMap(g=>G[g])):'<div class="empty">Nothing to keep here. Sell it all.</div>')}
-$('#wall').addEventListener('click',e=>{const c=e.target.closest('button[data-c]');if(c){cont=c.dataset.c;return renderWall()}const h=e.target.closest('button[data-hh]');if(h){hideHave=!hideHave;store.set('rr_hidehave',hideHave);renderWall()}});
+$('#wall').addEventListener('click',e=>{const c=e.target.closest('button[data-c]');if(c){cont=c.dataset.c;return renderWall()}const hb=e.target.closest('button[data-hb]');if(hb){hideBuy=!hideBuy;store.set('rr_hidebuy',hideBuy);return renderWall()}const h=e.target.closest('button[data-hh]');if(h){hideHave=!hideHave;store.set('rr_hidehave',hideHave);renderWall()}});
 // ---------- Checklist ----------
 const BUY=DATA.buy||[];const BUYID=Object.fromEntries(BUY.map(b=>[b.id,b]));const LAP=BUY.filter(b=>!b.loot);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
