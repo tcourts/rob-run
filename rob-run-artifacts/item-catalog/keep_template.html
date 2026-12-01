@@ -786,12 +786,12 @@ function rScore(needs){const by={};needs.filter(x=>x.left>0&&x.i&&(RD.clerk||x.b
    if(x.buy!=null)w*=R_CLERK;const b=by[P]||(by[P]={P,s:0,its:[]});b.s+=w;b.its.push({x,w,how,g})})});
  return Object.values(by).map(b=>{b.its.sort((a,c)=>c.w-a.w);b.solid=b.its.filter(t=>!t.g).length;return b}).sort((a,b)=>b.s-a.s||b.solid-a.solid)}
 // Looty Bay areas, read off the robrun.info map Tim shared 2026-12-01 (28 buildings; districts from wiki_buildings_raw.json).
-// Bank (middle island) vs Art Gallery (top of Downtown) is my read of the icons, not confirmed.
+// Art Gallery = bottom of the middle island, Bank = top of Downtown (Tim confirmed 2026-12-01).
 const R_AREAS=[
  {a:'Loraine Hills',note:'North end of the west island',st:{'Cottage / Mansion':5}},
  {a:'Sunny Beach',note:'South end of the west island',st:{'Hotel':3,'Jewelry Store':1,'Convenience Store':1,'Electronics Store':1,'Pharmacy':1,'Strip Club':1,'Gun Shop':1,'Equipment Store':1,'Café':1}},
- {a:'Middle island',note:'Small island in the middle',st:{'Police Station':1,'Bank':1}},
- {a:'Downtown',note:'East island',st:{'Art Gallery':1,'Electronics Store':1,'Convenience Store':2,'Gas Station':1,'Pharmacy':1,'Café':1,'Jewelry Store':1,'Equipment Store':1,'Gun Shop':1}}];
+ {a:'Middle island',note:'Small island in the middle',st:{'Police Station':1,'Art Gallery':1}},
+ {a:'Downtown',note:'East island',st:{'Bank':1,'Electronics Store':1,'Convenience Store':2,'Gas Station':1,'Pharmacy':1,'Café':1,'Jewelry Store':1,'Equipment Store':1,'Gun Shop':1}}];
 const R_NEAR={'Loraine Hills':['Sunny Beach','Downtown'],'Sunny Beach':['Loraine Hills','Middle island'],'Middle island':['Sunny Beach','Downtown'],'Downtown':['Middle island','Loraine Hills']};
 const rAreasOf=P=>R_AREAS.filter(z=>z.st[P]).map(z=>z.a+(z.st[P]>1?' ×'+z.st[P]:''));
 function rBestArea(ranked){const out=R_AREAS.map(z=>{const best={};ranked.forEach(b=>{if(!z.st[b.P])return;b.its.forEach(t=>{if(t.g)return;const k=t.x.k;if(!best[k]||best[k].w<t.w)best[k]={w:t.w,P:b.P}})});
