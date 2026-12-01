@@ -311,6 +311,20 @@ body.lkpage #wall,body.lkpage #check,body.lkpage #items,body.lkpage #setsView,bo
 .npick .n{font-weight:600;font-size:14px;color:var(--rc)}.npick .s{font-size:11.5px;color:var(--mute)}.npick .none{padding:8px;color:var(--mute);font-size:13px}
 @media (max-width:800px){#notes{grid-template-columns:1fr}.nside{position:static;height:auto}}
 body.lkpage #notes{display:none!important}
+.reobar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.reobar.on{border-color:var(--sell)}.reobar .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.reobar button{font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
+.reobar button.main[aria-pressed=true]{background:var(--sell);border-color:var(--sell);color:#111;font-weight:700}
+.reobar textarea{width:100%;margin-top:8px;font:12px/1.35 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.reobar .msg{font-size:13px;color:var(--keep);margin-left:4px;align-self:center}
+.reobar .prog{font-size:13px;color:var(--mute);margin-top:4px}
+.mv{display:flex;gap:6px}.mv button{width:44px;height:44px;font-size:18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.mv button:disabled{opacity:.25;cursor:default}.mv button:active:not(:disabled){background:var(--sell);color:#111}
+.part .pos{display:inline-block;min-width:20px;font-weight:800;color:var(--sell);margin-right:4px}
+.part.moved{animation:flash .6s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--sell) 35%,transparent)}to{background:transparent}}
+.okb{font:inherit;font-size:13px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none;min-height:40px}
+.okb[aria-pressed=true]{background:var(--keep);border-color:var(--keep);color:#fff;font-weight:700}
+.set.ok{border-color:var(--keep)!important}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" placeholder="Type an item name…  ( / to focus )" autocomplete="off" autofocus>
@@ -323,7 +337,7 @@ body.lkpage #notes{display:none!important}
 <div id="wall"></div>
 <div id="check" hidden></div>
 <div id="items" hidden></div>
-<div id="setsView" hidden><div class="sets" id="sets"></div></div>
+<div id="setsView" hidden><div id="reobar"></div><div class="sets" id="sets"></div></div>
 <div id="notes" hidden></div>
 </main>
 <script>
@@ -339,6 +353,24 @@ let pins=store.get('rr_pins',[]).filter(l=>DATA.sets.some(s=>s.label===l)); // p
 const key=(s,n)=>s+'|'+n.toLowerCase();
 const fmt=n=>n==null?'—':'$'+n.toLocaleString();
 const setByLabel=Object.fromEntries(DATA.sets.map(s=>[s.label,s]));
+// TEMPORARY: reorder set items to match the game (rr_order = {label:[names]}, rr_ordok = {label:true}). Remove once the order is baked into collection-sets.md.
+DATA.sets.forEach(s=>s.orig=s.parts.map(p=>p.name));
+let ord=store.get('rr_order',{}),ordOk=store.get('rr_ordok',{}),reorder=store.get('rr_reorder',false),reoIO=false,reoMsg='',lastMoved='';
+function applyOrder(){DATA.sets.forEach(s=>{const o=ord[s.label]||s.orig;const ix=n=>{const k=o.indexOf(n);return k<0?99:k};s.parts.sort((a,b)=>ix(a.name)-ix(b.name))})}
+applyOrder();
+const saveOrd=()=>{store.set('rr_order',ord);store.set('rr_ordok',ordOk)};
+function moveItem(lab,i,d){const s=setByLabel[lab];const j=i+d;if(!s||j<0||j>=s.parts.length)return;const a=s.parts;[a[i],a[j]]=[a[j],a[i]];
+ const names=a.map(p=>p.name);if(names.join('|')===s.orig.join('|'))delete ord[lab];else ord[lab]=names;lastMoved=lab+'|'+a[j].name;saveOrd()}
+function orderText(){const lines=DATA.sets.map(s=>'  '+JSON.stringify(s.label)+': '+JSON.stringify({items:s.parts.map(p=>p.name),checked:!!ordOk[s.label],changed:!!ord[s.label]}));
+ return '{"robrun_set_order":1,"sets":{\n'+lines.join(',\n')+'\n}}'}
+function loadOrderText(txt){const j=JSON.parse(txt);const S=j.sets||j;let n=0;for(const[l,v]of Object.entries(S)){const s=setByLabel[l];if(!s)continue;const items=Array.isArray(v)?v:v.items;if(!Array.isArray(items))continue;
+ const known=items.filter(x=>s.orig.includes(x));if(known.length!==s.orig.length)continue;if(known.join('|')===s.orig.join('|'))delete ord[l];else ord[l]=known;if(!Array.isArray(v)){if(v.checked)ordOk[l]=true;else delete ordOk[l]}n++}
+ saveOrd();applyOrder();return n}
+function reobarHTML(){const nOk=DATA.sets.filter(s=>ordOk[s.label]).length,nCh=Object.keys(ord).length;
+ if(!reorder)return `<div class="reobar"><div class="btnrow" style="margin-top:0"><button class="main" id="reoTog" aria-pressed="false">Reorder items</button><span class="prog">Fix the item order to match the game · ${nOk} of ${DATA.sets.length} sets checked</span></div></div>`;
+ return `<div class="reobar on"><div class="btnrow" style="margin-top:0"><button class="main" id="reoTog" aria-pressed="true">Done reordering</button><button id="reoCopy">Copy order</button><button id="reoIO">${reoIO?'Hide text':'Show text / paste'}</button>${reoMsg?`<span class="msg">${reoMsg}</span>`:''}</div>
+ <div class="prog">Tap ▲ ▼ to move an item. Press <b>Matches game</b> when a set looks right. ${nOk} of ${DATA.sets.length} checked · ${nCh} changed. Saved on this device; use Copy order to send it to Claude or move it to another device.</div>
+ ${reoIO?`<textarea id="reoText" rows="8" spellcheck="false">${orderText().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="btnrow"><button id="reoLoad">Load pasted order</button><button id="reoReset">Reset all to original</button></div>`:''}</div>`}
 function need(i){ // returns list of sets still needing this item
   const out=[];for(const lab of i.sets){const s=setByLabel[lab];if(!s)continue;const p=s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(!p)continue;const h=have[key(lab,p.name)]||0;if(h<p.qty)out.push({lab,left:p.qty-h,reward:s.reward})}return out}
 function verdict(i){if(i.sets.length){const n=need(i);const lbl=i.sets.map(l=>{const x=n.find(x=>x.lab===l);return l+(x&&x.left>1?` (need ${x.left})`:'')}).join(' · ');return['KEEP',lbl]}if((i.p||0)>=th)return['SELL',fmt(i.p)];return['DROP',fmt(i.p)]}
@@ -357,6 +389,7 @@ $('#items').innerHTML=Object.keys(G).sort((a,b)=>(a.startsWith('Anywhere')?1:a==
 const PAL=['#e0794a','#4aa3e0','#55c46b','#c06bd9','#e0c34a','#4ad0c0','#e05a7a','#8a8ff0','#a8c94a','#d99a5c','#5cb8d9','#d95cc4','#7fd9a0','#f0a0a0','#b0b0b0','#9fd0ff','#ffcf70','#c0a0ff'];
 const PC={};function pc(p){if(!(p in PC))PC[p]=PAL[Object.keys(PC).length%PAL.length];return PC[p]}
 function renderSets(){const q=$('#q').value.trim().toLowerCase();
+$('#reobar').innerHTML=reobarHTML();
 const qok=s=>!q||s.label.toLowerCase().includes(q)||s.parts.some(p=>p.name.toLowerCase().includes(q));
 const P=pins.map(l=>setByLabel[l]).filter(qok); // pinned sets skip the POI filter so they always stay on top
 let S=DATA.sets.filter(s=>!pins.includes(s.label)&&qok(s)&&(q||!poi||s.parts.some(p=>p.poi.includes(poi))));
@@ -366,10 +399,12 @@ const groups={};S.forEach(s=>{(groups[groupOf(s)]=groups[groupOf(s)]||[]).push(s
 const TIER={Basic:0,Additional:1,Special:2,Unique:3};
 const gnames=Object.keys(groups).sort((a,b)=>(a.startsWith('Anywhere')||a==='City dealer'||a.startsWith('Unknown'))-(b.startsWith('Anywhere')||b==='City dealer'||b.startsWith('Unknown'))||a.localeCompare(b));
 const card=s=>{const pinned=pins.includes(s.label);const done=s.parts.every(p=>(have[key(s.label,p.name)]||0)>=p.qty);
-return `<div class="set ${done?'done':''} ${pinned?'pinned':''}" style="--pc:${pc(poi||s.primary)}"><h4><span class="st">${s.label}${done?' ✓':''}</span><button class="pinb" data-pin="${s.label}" aria-pressed="${pinned}" title="${pinned?'Unpin this set':'Pin this set to the top'}">${pinned?'📌 Pinned':'📌 Pin'}</button></h4><div class="sub">${s.reward}${(()=>{const bp=s.parts.filter(p=>p.buy!=null),c=bp.reduce((t,p)=>t+p.buy*p.qty,0);return bp.length?` · ${fmt(c)} at dealers${bp.length<s.parts.length?` (${bp.length} of ${s.parts.length})`:''}`:''})()}</div>${s.parts.map(p=>{const h=have[key(s.label,p.name)]||0,got=h>=p.qty;
-const ctl=p.buy!=null?`<span class="bp" title="City dealer: ${p.dealer} (citizens only)">${fmt(p.buy)}</span>`:'';const _old=p.qty>1?`<span class="qty"><button data-s="${s.label}" data-n="${p.name}" data-d="-1">−</button>${h}/${p.qty}<button data-s="${s.label}" data-n="${p.name}" data-d="1">+</button></span>`:`<input type="checkbox" data-s="${s.label}" data-n="${p.name}" ${got?'checked':''}>`;
-return `<div class="part ${got?'got':''} ${poi?(p.poi.includes(poi)?'here':'away'):''}" style="--rc:var(--r-${p.r},transparent)"><img src="${p.img}" alt="" data-lk="${p.name}"><span class="pn">${poi&&p.poi.includes(poi)?'<span class="hk" title="Found at '+poi+'">✓</span>':''}<i class="rd" style="background:var(--r-${p.r},var(--line))" title="${p.r||'Unknown rarity'}"></i><span class="pnm" data-lk="${p.name}">${p.name}</span>${p.qty>1?'<span class="pill">x'+p.qty+'</span>':''}${(()=>{const L=poi&&p.poi.includes(poi)?[poi,...p.poi.filter(x=>x!==poi)]:p.poi;if(!L.length)return '';return `<span class="pst">${L.map(x=>x===poi?'<b>'+x+'</b>':x===ANY?'🔒 safes':x).join(' · ')}</span>`})()}</span>${ctl}</div>`}).join('')}</div>`};
+return `<div class="set ${done?'done':''} ${pinned&&!reorder?'pinned':''} ${reorder&&ordOk[s.label]?'ok':''}" style="--pc:${pc(poi||s.primary)}"><h4><span class="st">${s.label}${done?' ✓':''}</span>${reorder?`<button class="okb" data-ok="${s.label}" aria-pressed="${!!ordOk[s.label]}">${ordOk[s.label]?'✓ Matches game':'Matches game'}</button>`:`<button class="pinb" data-pin="${s.label}" aria-pressed="${pinned}" title="${pinned?'Unpin this set':'Pin this set to the top'}">${pinned?'📌 Pinned':'📌 Pin'}</button>`}</h4><div class="sub">${s.reward}${(()=>{const bp=s.parts.filter(p=>p.buy!=null),c=bp.reduce((t,p)=>t+p.buy*p.qty,0);return bp.length?` · ${fmt(c)} at dealers${bp.length<s.parts.length?` (${bp.length} of ${s.parts.length})`:''}`:''})()}</div>${s.parts.map((p,pi)=>{const h=have[key(s.label,p.name)]||0,got=h>=p.qty;
+const ctl=reorder?`<span class="mv"><button data-mv="-1" data-s="${s.label}" data-i="${pi}" ${pi===0?'disabled':''} aria-label="Move up">▲</button><button data-mv="1" data-s="${s.label}" data-i="${pi}" ${pi===s.parts.length-1?'disabled':''} aria-label="Move down">▼</button></span>`:p.buy!=null?`<span class="bp" title="City dealer: ${p.dealer} (citizens only)">${fmt(p.buy)}</span>`:'';const _old=p.qty>1?`<span class="qty"><button data-s="${s.label}" data-n="${p.name}" data-d="-1">−</button>${h}/${p.qty}<button data-s="${s.label}" data-n="${p.name}" data-d="1">+</button></span>`:`<input type="checkbox" data-s="${s.label}" data-n="${p.name}" ${got?'checked':''}>`;
+return `<div class="part ${got?'got':''} ${!reorder&&poi?(p.poi.includes(poi)?'here':'away'):''} ${reorder&&lastMoved===s.label+'|'+p.name?'moved':''}" style="--rc:var(--r-${p.r},transparent)"><img src="${p.img}" alt="" data-lk="${p.name}"><span class="pn">${reorder?`<span class="pos">${pi+1}</span>`:''}${poi&&p.poi.includes(poi)?'<span class="hk" title="Found at '+poi+'">✓</span>':''}<i class="rd" style="background:var(--r-${p.r},var(--line))" title="${p.r||'Unknown rarity'}"></i><span class="pnm" data-lk="${p.name}">${p.name}</span>${p.qty>1?'<span class="pill">x'+p.qty+'</span>':''}${reorder?'':(()=>{const L=poi&&p.poi.includes(poi)?[poi,...p.poi.filter(x=>x!==poi)]:p.poi;if(!L.length)return '';return `<span class="pst">${L.map(x=>x===poi?'<b>'+x+'</b>':x===ANY?'🔒 safes':x).join(' · ')}</span>`})()}</span>${ctl}</div>`}).join('')}</div>`};
 const pinHTML=P.length?`<div class="sgrp pin" style="grid-column:1/-1">📌 Pinned · ${P.length} set${P.length>1?'s':''}<button class="clr" data-unpinall="1">Unpin all</button></div>`+`<div class="pinwrap">${P.map(card).join('')}</div>`:'';
+if(reorder){$('#sets').innerHTML=['Basic','Additional','Special','Unique'].map(t=>{const T=DATA.sets.filter(s=>s.tier===t&&qok(s));if(!T.length)return '';
+ return `<div class="sgrp" style="grid-column:1/-1">${t} sets · ${T.filter(s=>ordOk[s.label]).length}/${T.length} checked</div>`+T.map(card).join('')}).join('');return}
 $('#sets').innerHTML=pinHTML+gnames.map(g=>`<div class="sgrp" style="--pc:${pc(g)};grid-column:1/-1">${plab(g)} · ${groups[g].length} set${groups[g].length>1?'s':''}</div>`+groups[g].sort((a,b)=>here(b)-here(a)||TIER[a.tier]-TIER[b.tier]||a.label.localeCompare(b.label)).map(card).join('')).join('')+(!P.length&&!S.length?'<div class="empty" style="grid-column:1/-1">No sets match.</div>':'')}
 const ANY='Anywhere (safes, cabinets)';const POIS=[...new Set(DATA.items.flatMap(i=>i.poi))].filter(p=>p!==ANY).sort();const SAFE_LAB='Safes & cabinets (any building)';const plab=p=>p===ANY||p.startsWith('Anywhere')?SAFE_LAB:p;
 // Safes & cabinets are in almost every building, so they are a switch, not a store: on = a store view also shows what its safes can drop
@@ -708,8 +743,18 @@ $('#notes').addEventListener('click',e=>{const t=e.target;
  const td=t.closest('#ned .ntodo');if(td&&t===td&&e.offsetX<24){td.dataset.done=td.dataset.done==='1'?'0':'1';nSave()}},false);
 $('#notes').addEventListener('focusout',e=>{if(e.target.id==='ned'||e.target.id==='ntitle')nSaveNow()});
 
-function render(){if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
-$('#sets').addEventListener('click',e=>{const pb=e.target.closest('button[data-pin],button[data-unpinall]');if(pb){const l=pb.dataset.pin;pins=pb.dataset.unpinall?[]:pins.includes(l)?pins.filter(x=>x!==l):[...pins,l];store.set('rr_pins',pins);return render()}
+function render(){if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+$('#setsView').addEventListener('click',e=>{
+ const mv=e.target.closest('button[data-mv]');if(mv){moveItem(mv.dataset.s,+mv.dataset.i,+mv.dataset.mv);reoMsg='';return renderSets()}
+ const ok=e.target.closest('button[data-ok]');if(ok){const l=ok.dataset.ok;if(ordOk[l])delete ordOk[l];else ordOk[l]=true;saveOrd();lastMoved='';reoMsg='';return renderSets()}
+ const bt=e.target.closest('#reobar button');if(!bt)return;const id=bt.id;
+ if(id==='reoTog'){reorder=!reorder;store.set('rr_reorder',reorder);reoMsg='';lastMoved='';return render()}
+ if(id==='reoIO'){reoIO=!reoIO;reoMsg='';return renderSets()}
+ if(id==='reoCopy'){const txt=orderText();const done=()=>{reoMsg='Copied. Paste it to Claude.';renderSets()};const fb=()=>{reoIO=true;renderSets();const ta=$('#reoText');ta.focus();ta.select();let okc=false;try{okc=document.execCommand('copy')}catch(_){}reoMsg=okc?'Copied. Paste it to Claude.':'Select the text below and copy it.';renderSets()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb();return}
+ if(id==='reoLoad'){try{const n=loadOrderText($('#reoText').value);reoMsg=`Loaded ${n} set${n===1?'':'s'}.`}catch(_){reoMsg='That text is not a saved order.'}return renderSets()}
+ if(id==='reoReset'){if(!bt.dataset.sure){bt.dataset.sure=1;bt.textContent='Tap again to reset every set';return}ord={};ordOk={};saveOrd();applyOrder();reoMsg='Reset to original order.';return renderSets()}});
+$('#sets').addEventListener('click',e=>{if(e.target.closest('button[data-mv],button[data-ok]'))return;const pb=e.target.closest('button[data-pin],button[data-unpinall]');if(pb){const l=pb.dataset.pin;pins=pb.dataset.unpinall?[]:pins.includes(l)?pins.filter(x=>x!==l):[...pins,l];store.set('rr_pins',pins);return render()}
 const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.dataset.n);have[k]=Math.max(0,(have[k]||0)+Number(b.dataset.d));store.set('rr_have',have);render()}});
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
