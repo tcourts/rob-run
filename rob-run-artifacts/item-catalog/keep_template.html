@@ -351,10 +351,32 @@ body.lkpage #notes{display:none!important}
 .rsg{margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .rtog{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}.rtog input{width:20px;height:20px}
 @media (max-width:600px){.rit{grid-template-columns:44px minmax(0,1fr) auto;gap:8px}.rit img{width:44px;height:36px}.rhead .odds{margin-left:0;width:100%}}
+/* ---------- City Sellers tab (2026-12-02) ---------- */
+#sellersView[hidden],body.lkpage #sellersView{display:none!important}
+.slbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.slbar select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.slbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.slchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.slchips a{flex:none;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.slchips a b{color:var(--mute);font-weight:500;margin-left:4px}.slchips a:hover{border-color:var(--ink)}
+.slsec{scroll-margin-top:90px;margin-top:14px}
+.slsec h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:baseline}.slsec h2 small{font-size:12.5px;font-weight:500;color:var(--mute)}
+.slsec>p{margin:2px 0 8px;font-size:13px;color:var(--mute)}
+.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.slc{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0;cursor:pointer}
+.slc:hover{border-color:var(--rc)}
+.slc .pic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;border-bottom:3px solid var(--rc);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 35%,transparent),color-mix(in srgb,var(--rc) 8%,transparent))}
+.slc .pic img{width:100%;height:100%;object-fit:contain}
+.slc .inf{padding:7px 9px 9px;display:flex;flex-direction:column;gap:2px;flex:1}
+.slc .pr{font-size:21px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.slc .n{font-size:13px;font-weight:600;line-height:1.25}.slc .m{font-size:11.5px;color:var(--mute);line-height:1.35;font-variant-numeric:tabular-nums}
+.slc .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+.slc .tg span{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--keep) 18%,transparent);color:var(--keep)}
+@media (max-width:480px){.slgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" placeholder="Type an item name…  ( / to focus )" autocomplete="off" autofocus>
-<div class="tabs"><button id="tCheck" aria-pressed="false">Checklist</button> <button id="tWall" aria-pressed="true">Wall</button> <button id="tItems" aria-pressed="false" hidden>Items</button> <button id="tSets" aria-pressed="false">Sets</button> <button id="tRaid" aria-pressed="false">🎯 Raid</button> <button id="tNotes" aria-pressed="false">📝 Notes</button></div>
+<div class="tabs"><button id="tCheck" aria-pressed="false">Checklist</button> <button id="tWall" aria-pressed="true">Wall</button> <button id="tItems" aria-pressed="false" hidden>Items</button> <button id="tSets" aria-pressed="false">Sets</button> <button id="tRaid" aria-pressed="false">🎯 Raid</button> <button id="tSell" aria-pressed="false">🏪 City Sellers</button> <button id="tNotes" aria-pressed="false">📝 Notes</button></div>
 
 </div>
 <div class="poibar" id="poibar"></div>
@@ -366,6 +388,7 @@ body.lkpage #notes{display:none!important}
 <div id="setsView" hidden><div id="reobar"></div><div class="sets" id="sets"></div></div>
 <div id="notes" hidden></div>
 <div id="raid" hidden></div>
+<div id="sellersView" hidden></div>
 </main>
 <script>
 const DATA=__DATA__;
@@ -822,7 +845,19 @@ $('#raid').addEventListener('click',e=>{const t=e.target;const a=t.closest('[dat
  else return;saveCl();renderRaid()});
 $('#raid').addEventListener('change',e=>{if(e.target.id==='raddSel'&&e.target.value){if(!RD.sets.includes(e.target.value))RD.sets.push(e.target.value);saveCl();renderRaid()}else if(e.target.id==='rclerk'){RD.clerk=e.target.checked;saveCl();renderRaid()}});
 
-function render(){if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+// ---------- City Sellers tab (2026-12-02): everything the 8 city dealers sell, image + dealer price ----------
+let slSort=store.get('rr_slsort','list'),slSets=store.get('rr_slsets',false);
+function renderSellers(){const q=$('#q').value.trim().toLowerCase();const S=DATA.sellers||[];const ef=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let chips='',body='';
+ for(const s of S){let L=s.items.filter(i=>(!q||i.n.toLowerCase().includes(q))&&(!slSets||i.sets.length));
+  if(slSort==='asc')L=[...L].sort((a,b)=>a.price-b.price);if(slSort==='desc')L=[...L].sort((a,b)=>b.price-a.price);
+  chips+=`<a href="#" data-sljump="${s.key}">${ef(s.label)}<b>${L.length}</b></a>`;if(!L.length&&(q||slSets))continue;
+  body+=`<section class="slsec" id="sl-${s.key}"><h2>${ef(s.label)} <small>${L.length} item${L.length===1?'':'s'}</small></h2><p>${ef(s.blurb)}</p><div class="slgrid">${L.map(i=>`<div class="slc"${i.id?` data-lk="${i.id}"`:''} style="--rc:var(--r-${i.r},var(--line))"><div class="pic">${i.img?`<img src="${i.img}" alt="" loading="lazy">`:''}</div><div class="inf"><div class="pr">${fmt(i.price)}</div><div class="n" style="color:var(--r-${i.r},var(--ink))">${ef(i.n)}</div><div class="m">${i.r}${i.fence!=null?' · Fence '+fmt(i.fence):''}</div>${i.also.length?`<div class="m">Also at ${ef(i.also.join(', '))}</div>`:''}${i.sets.length?`<div class="tg">${i.sets.map(x=>`<span>${ef(x)}</span>`).join('')}</div>`:''}</div></div>`).join('')||'<div class="empty">Nothing matches.</div>'}</div></section>`}
+ $('#sellersView').innerHTML=`<div class="slbar"><span>Dealer prices (3× base, 7.5× Fence), before settlement discount. Tap an item for its details. Green tags = Collection Table set pieces.</span><label>Sort <select id="slSort"><option value="list">Seller's order</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></label><label><input type="checkbox" id="slSets"${slSets?' checked':''}> Set pieces only</label></div><div class="slchips">${chips}</div>${body||`<div class="empty">No city dealer sells an item matching “${ef(q)}”.</div>`}<div class="legend" style="margin-top:18px">Source: <a href="https://wikily.gg/rob-run/sellers" target="_blank" rel="noopener" style="color:inherit">Wikily City Sellers</a>, numbers as of the 17 Nov 2026 update (read 2 Dec 2026).</div>`;
+ $('#slSort').value=slSort}
+document.addEventListener('change',e=>{if(e.target.id==='slSort'){slSort=e.target.value;store.set('rr_slsort',slSort);renderSellers()}if(e.target.id==='slSets'){slSets=e.target.checked;store.set('rr_slsets',slSets);renderSellers()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sljump]');if(a){e.preventDefault();document.getElementById('sl-'+a.dataset.sljump)?.scrollIntoView({behavior:'smooth',block:'start'})}});
+function render(){if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
  const mv=e.target.closest('button[data-mv]');if(mv){moveItem(mv.dataset.s,+mv.dataset.i,+mv.dataset.mv);reoMsg='';return renderSets()}
  const ok=e.target.closest('button[data-ok]');if(ok){const l=ok.dataset.ok;if(ordOk[l])delete ordOk[l];else ordOk[l]=true;saveOrd();lastMoved='';reoMsg='';return renderSets()}
@@ -838,8 +873,8 @@ const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.datas
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
 
-let curTab='w';const tab=t=>{curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#legend').hidden=t==='w'||t==='c'||t==='n'||t==='r';render()};
-$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');
+let curTab='w';const tab=t=>{curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#legend').hidden=t==='w'||t==='c'||t==='n'||t==='r'||t==='b';render()};
+$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');$('#tSell').onclick=()=>tab('b');
 document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const inQ=document.activeElement===$('#q');
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;

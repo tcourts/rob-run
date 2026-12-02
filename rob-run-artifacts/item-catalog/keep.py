@@ -41,6 +41,36 @@ if os.path.exists(_cvc):
         if len(c) >= 6 and c[0] in ('Basic', 'Additional', 'Special', 'Unique'):
             m = re.match(r'(.+?)\s*\(\$([\d,]+)\)$', c[4])
             if m: CLERK[c[2].lower()] = {'dealer': m.group(1), 'price': int(m.group(2).replace(',', ''))}
+# City Sellers tab (2026-12-02): full stock of all 8 city dealers, from ../city-sellers/wikily_sellers_raw.json
+# (wikily.gg/rob-run/sellers, read 2026-12-02). Also fills CLERK for dealer items that aren't set pieces.
+SELLER_TABS = [("weapon", "Weapon", "Guns, ammo, flashbangs and the weapons set pieces"),
+    ("armor", "Armor", "Body armor, bags, pouches, plates and camping gear"),
+    ("electronics", "Electronics", "Laptops, phones, consoles, raid tools and base security"),
+    ("jewelry", "Jewelry", "Earrings, rings, watches and necklaces"),
+    ("alcohol", "Alcohol", "Four bottles, all also stocked by Comics and alcohol"),
+    ("comics-and-alcohol", "Comics & alcohol", "Bottles, comics, cards, magazines and odds and ends"),
+    ("medicine", "Medicine", "Heals, injectors and the medical set pieces"),
+    ("car-parts", "Car parts", "Car upgrades plus two set pieces")]
+_sraw_f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(SETS))), 'city-sellers', 'wikily_sellers_raw.json')
+_sraw = json.load(open(_sraw_f)) if os.path.exists(_sraw_f) else {}
+_byn = {}
+for r in items: _byn.setdefault(r['name'].lower(), []).append(r)
+def _smatch(n, rar):
+    c = _byn.get(n.lower(), [])
+    if len(c) > 1: c = [x for x in c if x['rarity'] == rar] or c
+    if len(c) > 1: c = sorted(c, key=lambda x: x['id'].endswith('_full'))
+    return c[0] if c else None
+sellers = []
+for key, label, blurb in SELLER_TABS:
+    rows_s = []
+    for n, url, rar, pr in _sraw.get(key, []):
+        it = _smatch(n, rar); price = int(re.sub(r'[^\d]', '', pr))
+        also = [l for k, l, _ in SELLER_TABS if k != key and any(x[0] == n and x[2] == rar for x in _sraw.get(k, []))]
+        rows_s.append({'id': it['id'] if it else '', 'n': n, 'r': rar, 'price': price, 'fence': it['sell_price'] if it else None,
+                       'img': it['image_file'] if it else '', 'sets': it['collection_sets'] if it else [], 'also': also, 'wiki': 'https://wikily.gg' + url})
+        if it and it['name'].lower() not in CLERK:
+            CLERK[it['name'].lower()] = {'dealer': ' / '.join([label] + also), 'price': price}
+    if rows_s: sellers.append({'key': key, 'label': label, 'blurb': blurb, 'items': rows_s})
 SKIP = {'Bought / researched', 'Cumulative item'}
 byname = {}
 for r in items:
@@ -112,7 +142,7 @@ def _rec(r):
             'dl': ck['dealer'] if ck else ' / '.join(dl), 'dp': dp, 'bp': b.get('bp'), 'res': b.get('res'), 'tier': b.get('tier') or '',
             'tree': tree.group(1) if tree else '', 'unl': _cut(b.get('unl')), 'url': r['page_url']}
 allrows = [_rec(r) for r in items]
-data = json.dumps({'items': rows, 'sets': sets, 'buy': buy, 'tables': tables, 'all': allrows, 'tsize': tsize}, ensure_ascii=False).replace('</', '<\\/')
+data = json.dumps({'items': rows, 'sets': sets, 'buy': buy, 'tables': tables, 'all': allrows, 'tsize': tsize, 'sellers': sellers}, ensure_ascii=False).replace('</', '<\\/')
 page = open(sys.argv[4]).read().replace('__DATA__', data)
 open(OUT, 'w').write(page)
 print(len(rows), len(sets), [p['name'] for s in sets for p in s['parts'] if not p['found']])
