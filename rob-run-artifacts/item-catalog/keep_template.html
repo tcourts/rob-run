@@ -375,10 +375,29 @@ body.lkpage #notes{display:none!important}
 .slc .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
 .slc .tg span{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--keep) 18%,transparent);color:var(--keep)}
 @media (max-width:480px){.slgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Page buttons moved out of the top bar (2026-12-02, Tim: more page space) ----------
+   wide screens: slim icon rail on the left; phones: bar along the bottom */
+.tabs button[hidden]{display:none!important}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;text-align:center}
+.tabs button i{font-style:normal;font-size:19px;line-height:1}
+@media (min-width:701px){
+ :root{--toph:0px}
+ body{padding-left:72px}
+ .top{position:fixed;top:0;left:0;bottom:0;width:72px;padding:8px 6px;border-bottom:0;border-right:1px solid var(--line);flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto}
+ .tabs{display:flex;flex-direction:column;gap:6px}
+ .tabs button{padding:8px 2px;font-size:10.5px}
+}
+@media (max-width:700px){
+ :root{--toph:0px}
+ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+ .top{position:fixed;top:auto;bottom:0;left:0;right:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--line);z-index:20}
+ .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+ .tabs button{padding:5px 1px;font-size:10px}
+}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
-<div class="tabs"><button id="tCheck" aria-pressed="false">Checklist</button> <button id="tWall" aria-pressed="true">Wall</button> <button id="tItems" aria-pressed="false" hidden>Items</button> <button id="tSets" aria-pressed="false">Sets</button> <button id="tRaid" aria-pressed="false">🎯 Raid</button> <button id="tSell" aria-pressed="false">🏪 City Sellers</button> <button id="tNotes" aria-pressed="false">📝 Notes</button></div>
+<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tRaid" aria-pressed="false"><i>🎯</i>Raid</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button></nav>
 
 </div>
 <div class="poibar" id="poibar"></div>
@@ -463,7 +482,7 @@ const ANY='Anywhere (safes, cabinets)';const POIS=[...new Set(DATA.items.flatMap
 const onWall=i=>(poi?(i.poi.includes(poi)||(i.lkp||[]).includes(poi)):(!i.poi.length||i.poi.some(p=>p!==ANY)))||(safes&&i.poi.includes(ANY));
 function renderPoiBar(){
 $('#poibar').innerHTML=`<button data-p="" aria-pressed="${!poi}">All</button>`+POIS.map(p=>{const its=DATA.items.filter(i=>i.poi.includes(p));const k=its.filter(i=>i.sets.length).length;if(!k)return '';return `<button style="border-color:${pc(p)}" class="${p===ANY?'any':''}" data-p="${p}" aria-pressed="${poi===p}">${p}<span class="cnt">${k}</span></button>`}).join('')+(curTab!=='w'?'':`<button class="safesw" data-safe="1" aria-pressed="${safes}" title="Safes, cabinets and drawers are in almost every building. On: the store you pick also shows the set items its safes can drop."><span class="sw"></span>🔒 Include safe &amp; cabinet loot<span class="cnt">${DATA.items.filter(i=>i.sets.length&&i.poi.includes(ANY)).length}</span></button>`);
-document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px')}
+document.documentElement.style.setProperty('--toph','0px')} // page buttons now live in a side rail / bottom bar, so nothing sits above the sticky bars
 $('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
 const CNAME={'Trash cans':'Collectibles (art & antiques)','Jewelry (display cases)':'Jewelry display cases'};
 const DRAW='Drawers, cabinets, safes',FIXED='Fixed spots';
