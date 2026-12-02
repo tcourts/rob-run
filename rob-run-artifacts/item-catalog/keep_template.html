@@ -361,19 +361,19 @@ body.lkpage #notes{display:none!important}
 .slchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .slchips a{flex:none;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
 .slchips a b{color:var(--mute);font-weight:500;margin-left:4px}.slchips a:hover{border-color:var(--ink)}
-.slsec{scroll-margin-top:90px;margin-top:14px}
-.slsec h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:baseline}.slsec h2 small{font-size:12.5px;font-weight:500;color:var(--mute)}
-.slsec>p{margin:2px 0 8px;font-size:13px;color:var(--mute)}
-.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.slc{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0;cursor:pointer}
-.slc:hover{border-color:var(--rc)}
-.slc .pic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;border-bottom:3px solid var(--rc);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 35%,transparent),color-mix(in srgb,var(--rc) 8%,transparent))}
-.slc .pic img{width:100%;height:100%;object-fit:contain}
-.slc .inf{padding:7px 9px 9px;display:flex;flex-direction:column;gap:2px;flex:1}
-.slc .pr{font-size:21px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-.slc .n{font-size:13px;font-weight:600;line-height:1.25}.slc .m{font-size:11.5px;color:var(--mute);line-height:1.35;font-variant-numeric:tabular-nums}
-.slc .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
-.slc .tg span{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--keep) 18%,transparent);color:var(--keep)}
+/* v2 (Tim: smaller icons, easy to scan): each seller is a compact price list; eye runs name -> price along one row, prices right-aligned in one column */
+.slcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.slsec{scroll-margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 6px}
+.slsec h2{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline}.slsec h2 small{font-size:12px;font-weight:500;color:var(--mute)}
+.slsec>p{margin:1px 0 6px;font-size:12px;color:var(--mute)}
+.slrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px}
+.slrow:hover{background:color-mix(in srgb,var(--rc) 12%,transparent)}
+.slrow img{width:34px;height:28px;object-fit:contain;border-radius:5px;background:color-mix(in srgb,var(--rc) 22%,transparent)}
+.slrow .n{font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slrow .m{font-size:11.5px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slrow .m .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rc);margin-right:5px;vertical-align:1px}
+.slrow .m .tg{color:var(--keep);font-weight:700}
+.slrow .pr{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 @media (max-width:480px){.slgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---------- Page buttons moved out of the top bar (2026-12-02, Tim: more page space) ----------
    wide screens: slim icon rail on the left; phones: bar along the bottom */
@@ -873,8 +873,11 @@ function renderSellers(){const q=$('#q').value.trim().toLowerCase();const S=DATA
  for(const s of S){let L=s.items.filter(i=>(!q||i.n.toLowerCase().includes(q))&&(!slSets||i.sets.length));
   if(slSort==='asc')L=[...L].sort((a,b)=>a.price-b.price);if(slSort==='desc')L=[...L].sort((a,b)=>b.price-a.price);
   chips+=`<a href="#" data-sljump="${s.key}">${ef(s.label)}<b>${L.length}</b></a>`;if(!L.length&&(q||slSets))continue;
-  body+=`<section class="slsec" id="sl-${s.key}"><h2>${ef(s.label)} <small>${L.length} item${L.length===1?'':'s'}</small></h2><p>${ef(s.blurb)}</p><div class="slgrid">${L.map(i=>`<div class="slc"${i.id?` data-lk="${i.id}"`:''} style="--rc:var(--r-${i.r},var(--line))"><div class="pic">${i.img?`<img src="${i.img}" alt="" loading="lazy">`:''}</div><div class="inf"><div class="pr">${fmt(i.price)}</div><div class="n" style="color:var(--r-${i.r},var(--ink))">${ef(i.n)}</div><div class="m">${i.r}${i.fence!=null?' · Fence '+fmt(i.fence):''}</div>${i.also.length?`<div class="m">Also at ${ef(i.also.join(', '))}</div>`:''}${i.sets.length?`<div class="tg">${i.sets.map(x=>`<span>${ef(x)}</span>`).join('')}</div>`:''}</div></div>`).join('')||'<div class="empty">Nothing matches.</div>'}</div></section>`}
- $('#sellersView').innerHTML=`<div class="slbar"><span>Dealer prices (3× base, 7.5× Fence), before settlement discount. Tap an item for its details. Green tags = Collection Table set pieces.</span><label>Sort <select id="slSort"><option value="list">Seller's order</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></label><label><input type="checkbox" id="slSets"${slSets?' checked':''}> Set pieces only</label></div><div class="slchips">${chips}</div>${body||`<div class="empty">No city dealer sells an item matching “${ef(q)}”.</div>`}<div class="legend" style="margin-top:18px">Source: <a href="https://wikily.gg/rob-run/sellers" target="_blank" rel="noopener" style="color:inherit">Wikily City Sellers</a>, numbers as of the 17 Nov 2026 update (read 2 Dec 2026).</div>`;
+  let rows='';for(const i of L){
+   const meta=[`<span class="rd"></span>${i.r}`];if(i.fence!=null)meta.push('Fence '+fmt(i.fence));if(i.sets.length)meta.push(`<span class="tg">${ef(i.sets.join(' · '))}</span>`);
+   rows+=`<div class="slrow"${i.id?` data-lk="${i.id}"`:''} style="--rc:var(--r-${i.r},var(--line))">${i.img?`<img src="${i.img}" alt="" loading="lazy">`:'<span></span>'}<div style="min-width:0"><div class="n">${ef(i.n)}</div><div class="m">${meta.join(' · ')}</div></div><div class="pr">${fmt(i.price)}</div></div>`}
+  body+=`<section class="slsec" id="sl-${s.key}"><h2>${ef(s.label)} <small>${L.length} item${L.length===1?'':'s'}</small></h2><p>${ef(s.blurb)}</p>${rows||'<div class="empty">Nothing matches.</div>'}</section>`}
+ $('#sellersView').innerHTML=`<div class="slbar"><span>Dealer prices (3× base, 7.5× Fence), before settlement discount. Tap an item for details. Green text = Collection Table set piece.</span><label>Sort <select id="slSort"><option value="list">Seller's order</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></label><label><input type="checkbox" id="slSets"${slSets?' checked':''}> Set pieces only</label></div><div class="slchips">${chips}</div><div class="slcols">${body}</div>${body?'':`<div class="empty">No city dealer sells an item matching “${ef(q)}”.</div>`}<div class="legend" style="margin-top:18px">Source: <a href="https://wikily.gg/rob-run/sellers" target="_blank" rel="noopener" style="color:inherit">Wikily City Sellers</a>, numbers as of the 17 Nov 2026 update (read 2 Dec 2026).</div>`;
  $('#slSort').value=slSort}
 document.addEventListener('change',e=>{if(e.target.id==='slSort'){slSort=e.target.value;store.set('rr_slsort',slSort);renderSellers()}if(e.target.id==='slSets'){slSets=e.target.checked;store.set('rr_slsets',slSets);renderSellers()}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sljump]');if(a){e.preventDefault();document.getElementById('sl-'+a.dataset.sljump)?.scrollIntoView({behavior:'smooth',block:'start'})}});
