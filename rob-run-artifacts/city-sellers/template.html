@@ -1,0 +1,130 @@
+<title>City Sellers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky seller bar, then one section per dealer with a wrapping grid of price-tag cards */
+:root {
+  --bg: #f3f4f1; --panel: #ffffff; --ink: #1b1f1c; --muted: #5f6862; --line: #dde1dc;
+  --accent: #2f7d4f; --tag: #e9efe9;
+  --r-common: #8a918c; --r-uncommon: #3f9a5b; --r-epic: #8b55d6; --r-legendary: #d99a1c;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121513; --panel: #1b201d; --ink: #e8ece9; --muted: #98a29c; --line: #2c332f;
+  --accent: #5fc286; --tag: #232a26; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121513; --panel: #1b201d; --ink: #e8ece9; --muted: #98a29c; --line: #2c332f;
+  --accent: #5fc286; --tag: #232a26; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+header h1 { font-family: var(--display); font-weight: 700; font-size: 2.4rem; letter-spacing: .02em; text-transform: uppercase; margin: 0; line-height: 1; }
+header p { color: var(--muted); margin: 8px 0 0; max-width: 68ch; line-height: 1.5; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 12px; margin-top: 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.chips a { flex: none; text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.chips a:hover, .chips a:focus-visible { border-color: var(--accent); outline: none; }
+.chips a b { color: var(--muted); font-weight: 500; margin-left: 4px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: .85rem; }
+.tools input[type=search] { flex: 1 1 200px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.tools input[type=search]:focus-visible, .tools select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tools select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.tools label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+section { scroll-margin-top: 120px; margin-top: 28px; }
+section h2 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; letter-spacing: .03em; margin: 0; display: flex; align-items: baseline; gap: 10px; text-wrap: balance; }
+section h2 small { font-family: var(--body); font-size: .8rem; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+section > p { margin: 4px 0 12px; color: var(--muted); font-size: .88rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.pic { aspect-ratio: 4 / 3; max-width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--tag); border-bottom: 3px solid var(--rc); padding: 8px; }
+.pic img { width: 100%; height: 100%; object-fit: contain; }
+.pic span { color: var(--muted); font-size: .75rem; }
+.info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.price { font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.name { font-size: .84rem; font-weight: 600; line-height: 1.25; }
+.name a { color: inherit; text-decoration: none; }
+.name a:hover { text-decoration: underline; }
+.meta { font-size: .74rem; color: var(--muted); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.rar { color: var(--rc); font-weight: 600; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; }
+.badge { font-size: .68rem; font-weight: 600; letter-spacing: .02em; padding: 2px 6px; border-radius: 4px; background: var(--tag); color: var(--accent); }
+.r-Common { --rc: var(--r-common); } .r-Uncommon { --rc: var(--r-uncommon); } .r-Epic { --rc: var(--r-epic); } .r-Legendary { --rc: var(--r-legendary); }
+.empty { color: var(--muted); font-size: .85rem; padding: 8px 0; }
+footer { margin-top: 40px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+footer a { color: inherit; }
+@media (max-width: 480px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } header h1 { font-size: 2rem; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>City Sellers</h1>
+    <p>Everything the 8 Looty Bay dealers stock, with the price they charge. Dealers sell at 3× base price, which is 7.5× what the Fence pays you for the same item. Green tags mark Collection Table set pieces.</p>
+  </header>
+  <div class="bar">
+    <nav class="chips" id="chips" aria-label="Sellers"></nav>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Find an item…" aria-label="Find an item">
+      <label for="sort">Sort <select id="sort"><option value="list">Seller's order</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></label>
+      <label><input type="checkbox" id="setsOnly"> Set pieces only</label>
+    </div>
+  </div>
+  <main id="main"></main>
+  <footer>
+    Stock and prices from <a href="https://wikily.gg/rob-run/sellers" target="_blank" rel="noopener">Wikily's City Sellers pages</a> (numbers as of the 17 Nov 2026 game update, read 2 Dec 2026). Prices are before any settlement discount. Images and Fence prices from the project item catalog.
+  </footer>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const IMGS = /*IMGS*/null;
+const $ = s => document.querySelector(s);
+const fmt = n => "$" + n.toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+$("#sort").value = store.get("cs_sort") || "list";
+$("#setsOnly").checked = store.get("cs_sets") === "1";
+
+function card(it) {
+  const pic = it.img ? `<img src="${IMGS[it.img]}" alt="" loading="lazy">` : `<span>No image</span>`;
+  const fence = it.fence != null ? ` · Fence ${fmt(it.fence)}` : "";
+  const sets = it.sets.map(s => `<span class="badge">${esc(s)}</span>`).join("");
+  const also = it.also.length ? `<div class="meta">Also at ${esc(it.also.join(", "))}</div>` : "";
+  return `<article class="card r-${it.rarity}">
+    <div class="pic">${pic}</div>
+    <div class="info">
+      <div class="price">${fmt(it.price)}</div>
+      <div class="name"><a href="${it.wiki}" target="_blank" rel="noopener">${esc(it.name)}</a></div>
+      <div class="meta"><span class="rar">${it.rarity}</span>${fence}</div>
+      ${also}
+      ${sets ? `<div class="badges">${sets}</div>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const sort = $("#sort").value, setsOnly = $("#setsOnly").checked;
+  let chips = "", html = "";
+  for (const s of DATA) {
+    let items = s.items.filter(it => (!q || it.name.toLowerCase().includes(q)) && (!setsOnly || it.sets.length));
+    if (sort === "asc") items = [...items].sort((a, b) => a.price - b.price);
+    if (sort === "desc") items = [...items].sort((a, b) => b.price - a.price);
+    chips += `<a href="#${s.key}">${esc(s.label)}<b>${items.length}</b></a>`;
+    if ((q || setsOnly) && !items.length) continue;
+    html += `<section id="${s.key}">
+      <h2>${esc(s.label)} <small>${items.length} item${items.length === 1 ? "" : "s"}</small></h2>
+      <p>${esc(s.blurb)}</p>
+      <div class="grid">${items.map(card).join("") || `<div class="empty">Nothing matches.</div>`}</div>
+    </section>`;
+  }
+  $("#chips").innerHTML = chips;
+  $("#main").innerHTML = html || `<p class="empty">No seller stocks an item matching “${esc(q)}”.</p>`;
+}
+$("#q").addEventListener("input", render);
+$("#sort").addEventListener("change", e => { store.set("cs_sort", e.target.value); render(); });
+$("#setsOnly").addEventListener("change", e => { store.set("cs_sets", e.target.checked ? "1" : "0"); render(); });
+render();
+</script>
