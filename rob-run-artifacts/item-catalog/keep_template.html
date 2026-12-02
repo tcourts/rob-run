@@ -56,15 +56,17 @@ main{padding:10px 16px 40px}
 
 .bp{font-size:12px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help}
 
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile,150px)),1fr));gap:calc(var(--tile,150px)*.066)}
+.wall{--g:calc(var(--tile,150px)*.066);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - var(--g)/2),calc((var(--tile,150px) - var(--g))/2)),1fr));grid-auto-flow:row dense;gap:var(--g)}
+/* half tiles = clerk-buyable (city) items + Common-rarity loot: always half a normal tile. Normal tiles span 2 half-columns, half tiles span 1 */
+.wall>.tile{grid-column:span 2}.wall>.tile.half{grid-column:span 1}
 .tile{position:relative;border-radius:12px;padding:8px 8px 6px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 60%,transparent),color-mix(in srgb,var(--rc) 20%,var(--panel)));border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);text-align:center}
 .tile img{width:100%;height:calc(var(--tile,150px)*.8);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .tile .cap{font-size:11px;line-height:1.2;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .q{position:absolute;top:6px;right:8px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:1px 6px}
 .shelf{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 7px;color:var(--ink)}.shelf.top{font-size:13px}.shelf.mute{color:var(--mute);margin-top:12px}
 .wall.small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.wall.small .tile img{height:60px}.wall.small .tile .cap{font-size:10.5px}
-.tile.city{opacity:.72;filter:saturate(.55);align-self:center;padding:6px 6px 5px;margin:0 8px;transition:opacity .15s,filter .15s}.tile.city:hover{opacity:1;filter:none}
-.tile.city img{height:calc(var(--tile,150px)*.56)}.tile.city .cap{font-size:10.5px}
+.tile.half{align-self:center;padding:4px 4px 3px;border-radius:9px}.tile.city{opacity:.72;filter:saturate(.55);transition:opacity .15s,filter .15s}.tile.city:hover{opacity:1;filter:none}
+.tile.half img{height:calc(var(--tile,150px)*.4 - 7px)}.tile.half .cap{font-size:9.5px}.tile.half .buy,.tile.half .lo{top:3px;left:3px;font-size:9px;padding:0 4px;border-radius:6px}.tile.half .q{top:auto;bottom:18px;right:3px;font-size:10px;padding:0 4px}.tile.half .gq,.tile.half .seen{bottom:18px;right:3px;font-size:9.5px;padding:0 4px}
 .tile.guess{opacity:.62;border-style:dashed}.tile .gq{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}.tile .seen{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:700;background:#1d7a46;color:#fff;border-radius:8px;padding:1px 6px}
 .lk-guess{font-size:13px;margin-top:7px;padding:5px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--mute)}.lk-guess b{color:var(--ink)}.lk-chips span.mine{border-style:solid;font-weight:650}.lk-chips span.mine button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:12px}.lk-found{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;flex-wrap:wrap}.lk-found select{font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.lk-found button{font:inherit;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.lkA .lk-found{display:none}
 .tile .lo{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;background:#f2c14e;color:#1a1300;border-radius:8px;padding:1px 6px}.cbar button.hb[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#1a1300}
@@ -351,21 +353,63 @@ body.lkpage #notes{display:none!important}
 .rsg{margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .rtog{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}.rtog input{width:20px;height:20px}
 @media (max-width:600px){.rit{grid-template-columns:44px minmax(0,1fr) auto;gap:8px}.rit img{width:44px;height:36px}.rhead .odds{margin-left:0;width:100%}}
+/* ---------- City Sellers tab (2026-12-02) ---------- */
+#sellersView[hidden],body.lkpage #sellersView{display:none!important}
+.slbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.slbar select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.slbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.slchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.slchips a{flex:none;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.slchips a b{color:var(--mute);font-weight:500;margin-left:4px}.slchips a:hover{border-color:var(--ink)}
+.slsec{scroll-margin-top:90px;margin-top:14px}
+.slsec h2{margin:0;font-size:18px;display:flex;gap:10px;align-items:baseline}.slsec h2 small{font-size:12.5px;font-weight:500;color:var(--mute)}
+.slsec>p{margin:2px 0 8px;font-size:13px;color:var(--mute)}
+.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.slc{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0;cursor:pointer}
+.slc:hover{border-color:var(--rc)}
+.slc .pic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;border-bottom:3px solid var(--rc);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 35%,transparent),color-mix(in srgb,var(--rc) 8%,transparent))}
+.slc .pic img{width:100%;height:100%;object-fit:contain}
+.slc .inf{padding:7px 9px 9px;display:flex;flex-direction:column;gap:2px;flex:1}
+.slc .pr{font-size:21px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.slc .n{font-size:13px;font-weight:600;line-height:1.25}.slc .m{font-size:11.5px;color:var(--mute);line-height:1.35;font-variant-numeric:tabular-nums}
+.slc .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+.slc .tg span{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--keep) 18%,transparent);color:var(--keep)}
+@media (max-width:480px){.slgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Page buttons moved out of the top bar (2026-12-02, Tim: more page space) ----------
+   wide screens: slim icon rail on the left; phones: bar along the bottom */
+.tabs button[hidden]{display:none!important}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;text-align:center}
+.tabs button i{font-style:normal;font-size:19px;line-height:1}
+@media (min-width:701px){
+ :root{--toph:0px}
+ body{padding-left:72px}
+ .top{position:fixed;top:0;left:0;bottom:0;width:72px;padding:8px 6px;border-bottom:0;border-right:1px solid var(--line);flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto}
+ .tabs{display:flex;flex-direction:column;gap:6px}
+ .tabs button{padding:8px 2px;font-size:10.5px}
+}
+@media (max-width:700px){
+ :root{--toph:0px}
+ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+ .top{position:fixed;top:auto;bottom:0;left:0;right:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--line);z-index:20}
+ .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+ .tabs button{padding:5px 1px;font-size:10px}
+}
 </style></head><body>
 <div class="top">
-<input id="q" type="search" placeholder="Type an item name…  ( / to focus )" autocomplete="off" autofocus>
-<div class="tabs"><button id="tCheck" aria-pressed="false">Checklist</button> <button id="tWall" aria-pressed="true">Wall</button> <button id="tItems" aria-pressed="false" hidden>Items</button> <button id="tSets" aria-pressed="false">Sets</button> <button id="tRaid" aria-pressed="false">🎯 Raid</button> <button id="tNotes" aria-pressed="false">📝 Notes</button></div>
+<input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
+<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tRaid" aria-pressed="false"><i>🎯</i>Raid</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button></nav>
 
 </div>
 <div class="poibar" id="poibar"></div>
 <main>
-<div class="legend" id="legend">Only collection-set items are shown. Everything else: sell it or drop it. Type a name to check an item (search always covers every store). POI buttons show loot specific to that store type; safe and cabinet loot (in almost every building) is the 🔒 switch on the Wall.</div>
+<div class="legend" id="legend">Only collection-set items are shown. Everything else: sell it or drop it. POI buttons show loot specific to that store type; safe and cabinet loot (in almost every building) is the 🔒 switch on the Wall.</div>
 <div id="wall"></div>
 <div id="check" hidden></div>
 <div id="items" hidden></div>
 <div id="setsView" hidden><div id="reobar"></div><div class="sets" id="sets"></div></div>
 <div id="notes" hidden></div>
 <div id="raid" hidden></div>
+<div id="sellersView" hidden></div>
 </main>
 <script>
 const DATA=__DATA__;
@@ -438,7 +482,7 @@ const ANY='Anywhere (safes, cabinets)';const POIS=[...new Set(DATA.items.flatMap
 const onWall=i=>(poi?(i.poi.includes(poi)||(i.lkp||[]).includes(poi)):(!i.poi.length||i.poi.some(p=>p!==ANY)))||(safes&&i.poi.includes(ANY));
 function renderPoiBar(){
 $('#poibar').innerHTML=`<button data-p="" aria-pressed="${!poi}">All</button>`+POIS.map(p=>{const its=DATA.items.filter(i=>i.poi.includes(p));const k=its.filter(i=>i.sets.length).length;if(!k)return '';return `<button style="border-color:${pc(p)}" class="${p===ANY?'any':''}" data-p="${p}" aria-pressed="${poi===p}">${p}<span class="cnt">${k}</span></button>`}).join('')+(curTab!=='w'?'':`<button class="safesw" data-safe="1" aria-pressed="${safes}" title="Safes, cabinets and drawers are in almost every building. On: the store you pick also shows the set items its safes can drop."><span class="sw"></span>🔒 Include safe &amp; cabinet loot<span class="cnt">${DATA.items.filter(i=>i.sets.length&&i.poi.includes(ANY)).length}</span></button>`);
-document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px')}
+document.documentElement.style.setProperty('--toph','0px')} // page buttons now live in a side rail / bottom bar, so nothing sits above the sticky bars
 $('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
 const CNAME={'Trash cans':'Collectibles (art & antiques)','Jewelry (display cases)':'Jewelry display cases'};
 const DRAW='Drawers, cabinets, safes',FIXED='Fixed spots';
@@ -455,7 +499,7 @@ const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
 let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!i.b))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
-const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
+const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${i.b||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
 const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
@@ -822,7 +866,19 @@ $('#raid').addEventListener('click',e=>{const t=e.target;const a=t.closest('[dat
  else return;saveCl();renderRaid()});
 $('#raid').addEventListener('change',e=>{if(e.target.id==='raddSel'&&e.target.value){if(!RD.sets.includes(e.target.value))RD.sets.push(e.target.value);saveCl();renderRaid()}else if(e.target.id==='rclerk'){RD.clerk=e.target.checked;saveCl();renderRaid()}});
 
-function render(){if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+// ---------- City Sellers tab (2026-12-02): everything the 8 city dealers sell, image + dealer price ----------
+let slSort=store.get('rr_slsort','list'),slSets=store.get('rr_slsets',false);
+function renderSellers(){const q=$('#q').value.trim().toLowerCase();const S=DATA.sellers||[];const ef=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let chips='',body='';
+ for(const s of S){let L=s.items.filter(i=>(!q||i.n.toLowerCase().includes(q))&&(!slSets||i.sets.length));
+  if(slSort==='asc')L=[...L].sort((a,b)=>a.price-b.price);if(slSort==='desc')L=[...L].sort((a,b)=>b.price-a.price);
+  chips+=`<a href="#" data-sljump="${s.key}">${ef(s.label)}<b>${L.length}</b></a>`;if(!L.length&&(q||slSets))continue;
+  body+=`<section class="slsec" id="sl-${s.key}"><h2>${ef(s.label)} <small>${L.length} item${L.length===1?'':'s'}</small></h2><p>${ef(s.blurb)}</p><div class="slgrid">${L.map(i=>`<div class="slc"${i.id?` data-lk="${i.id}"`:''} style="--rc:var(--r-${i.r},var(--line))"><div class="pic">${i.img?`<img src="${i.img}" alt="" loading="lazy">`:''}</div><div class="inf"><div class="pr">${fmt(i.price)}</div><div class="n" style="color:var(--r-${i.r},var(--ink))">${ef(i.n)}</div><div class="m">${i.r}${i.fence!=null?' · Fence '+fmt(i.fence):''}</div>${i.also.length?`<div class="m">Also at ${ef(i.also.join(', '))}</div>`:''}${i.sets.length?`<div class="tg">${i.sets.map(x=>`<span>${ef(x)}</span>`).join('')}</div>`:''}</div></div>`).join('')||'<div class="empty">Nothing matches.</div>'}</div></section>`}
+ $('#sellersView').innerHTML=`<div class="slbar"><span>Dealer prices (3× base, 7.5× Fence), before settlement discount. Tap an item for its details. Green tags = Collection Table set pieces.</span><label>Sort <select id="slSort"><option value="list">Seller's order</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select></label><label><input type="checkbox" id="slSets"${slSets?' checked':''}> Set pieces only</label></div><div class="slchips">${chips}</div>${body||`<div class="empty">No city dealer sells an item matching “${ef(q)}”.</div>`}<div class="legend" style="margin-top:18px">Source: <a href="https://wikily.gg/rob-run/sellers" target="_blank" rel="noopener" style="color:inherit">Wikily City Sellers</a>, numbers as of the 17 Nov 2026 update (read 2 Dec 2026).</div>`;
+ $('#slSort').value=slSort}
+document.addEventListener('change',e=>{if(e.target.id==='slSort'){slSort=e.target.value;store.set('rr_slsort',slSort);renderSellers()}if(e.target.id==='slSets'){slSets=e.target.checked;store.set('rr_slsets',slSets);renderSellers()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sljump]');if(a){e.preventDefault();document.getElementById('sl-'+a.dataset.sljump)?.scrollIntoView({behavior:'smooth',block:'start'})}});
+function render(){if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
  const mv=e.target.closest('button[data-mv]');if(mv){moveItem(mv.dataset.s,+mv.dataset.i,+mv.dataset.mv);reoMsg='';return renderSets()}
  const ok=e.target.closest('button[data-ok]');if(ok){const l=ok.dataset.ok;if(ordOk[l])delete ordOk[l];else ordOk[l]=true;saveOrd();lastMoved='';reoMsg='';return renderSets()}
@@ -838,13 +894,13 @@ const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.datas
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
 
-let curTab='w';const tab=t=>{curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#legend').hidden=t==='w'||t==='c'||t==='n'||t==='r';render()};
-$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');
+let curTab='w';const tab=t=>{curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#legend').hidden=t==='w'||t==='c'||t==='n'||t==='r'||t==='b';render()};
+$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');$('#tSell').onclick=()=>tab('b');
 document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const inQ=document.activeElement===$('#q');
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;
  if(curTab!=='w')tab('w');const bs=[...document.querySelectorAll('#wall .cbar button[data-c]')];const b=bs[d];if(b){cont=b.dataset.c;renderWall()}return}
-if(e.key==='/'&&document.activeElement!==$('#q')&&!e.target.closest('#notes,.npick,input,textarea')){e.preventDefault();$('#q').focus();$('#q').select()}if(e.key==='Escape'&&!e.target.closest('#check,#notes,.npick')){$('#q').value='';render()}});
+if(e.key==='Escape'&&!e.target.closest('#check,#notes,.npick')){$('#q').value='';render()}});
 tab(store.get('rr_tab','w')==='i'?'w':store.get('rr_tab','w'));
 // ---------- Item lookup: search dropdown (A), click card (B), item page (D) ----------
 const LK=(()=>{
@@ -875,7 +931,7 @@ const dd=document.createElement('div');dd.className='lkA';dd.hidden=true;documen
 function matches(q){q=q.toLowerCase();const w=q.split(/\s+/).filter(Boolean);return ALL.filter(i=>{const n=i.n.toLowerCase();return w.every(x=>n.includes(x))}).sort((a,b)=>(b.n.toLowerCase().startsWith(q))-(a.n.toLowerCase().startsWith(q))||(b.sets.length>0)-(a.sets.length>0)||(b.p||0)-(a.p||0)).slice(0,10)}
 function place(){const r=$('#q').getBoundingClientRect();dd.style.left=r.left+'px';dd.style.top=(r.bottom+6)+'px';dd.style.width=Math.min(Math.max(r.width,760),innerWidth-r.left-12)+'px';const h=innerHeight-r.bottom-20;dd.querySelector('.res')&&(dd.querySelector('.res').style.maxHeight=(h-34)+'px');const c=dd.querySelector('.lk-card');if(c)c.style.maxHeight=(h-34)+'px'}
 function drawDD(){const q=$('#q').value.trim();if(q.length<2||document.activeElement!==$('#q')){dd.hidden=true;return}L=matches(q);on=Math.min(on,Math.max(0,L.length-1));
- dd.innerHTML=L.length?`<div class="res">${L.map((i,k)=>`<div class="r${k===on?' on':''}" data-k="${k}" style="--rc:var(--r-${i.r})"><img src="${i.img}" alt=""><div style="min-width:0"><div class="n" style="color:var(--r-${i.r},var(--ink))">${esc(i.n)}</div><div class="s">${i.r} · sells ${fm(i.p)}${i.dp?' · 🛒 '+fm(i.dp):''}${i.bp?' · laptop '+fm(i.bp):''}</div></div>${vchip(i,'v')}</div>`).join('')}</div>${card(L[on],'<div class="lk-acts"><button class="pri" data-open="1">Open item page</button></div>')}<div class="ft"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open item page · <kbd>Esc</kbd> close · <kbd>/</kbd> search from any tab</div>`:`<div class="none" style="grid-column:1/-1">No item called “${esc(q)}” in the catalog.</div>`;
+ dd.innerHTML=L.length?`<div class="res">${L.map((i,k)=>`<div class="r${k===on?' on':''}" data-k="${k}" style="--rc:var(--r-${i.r})"><img src="${i.img}" alt=""><div style="min-width:0"><div class="n" style="color:var(--r-${i.r},var(--ink))">${esc(i.n)}</div><div class="s">${i.r} · sells ${fm(i.p)}${i.dp?' · 🛒 '+fm(i.dp):''}${i.bp?' · laptop '+fm(i.bp):''}</div></div>${vchip(i,'v')}</div>`).join('')}</div>${card(L[on],'<div class="lk-acts"><button class="pri" data-open="1">Open item page</button></div>')}<div class="ft"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open item page · <kbd>Esc</kbd> close · </div>`:`<div class="none" style="grid-column:1/-1">No item called “${esc(q)}” in the catalog.</div>`;
  dd.hidden=false;place()}
 $('#q').addEventListener('input',()=>{on=0;drawDD()});$('#q').addEventListener('focus',drawDD);
 $('#q').addEventListener('keydown',e=>{if(dd.hidden||!L.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on=(on+(e.key==='ArrowDown'?1:L.length-1))%L.length;drawDD();dd.querySelector('.r.on')?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();openPage(L[on].id)}});
