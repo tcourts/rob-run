@@ -56,17 +56,17 @@ main{padding:10px 16px 40px}
 
 .bp{font-size:12px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help}
 
-.wall{--g:calc(var(--tile,150px)*.066);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - var(--g)/2),calc((var(--tile,150px) - var(--g))/2)),1fr));grid-auto-flow:row dense;gap:var(--g)}
-/* half tiles = clerk-buyable (city) items + Common-rarity loot: always half a normal tile. Normal tiles span 2 half-columns, half tiles span 1 */
-.wall>.tile{grid-column:span 2}.wall>.tile.half{grid-column:span 1}
+.wall{--g:calc(var(--tile,150px)*.066);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(25% - var(--g)*.75),calc((var(--tile,150px) - var(--g)*3)/4)),1fr));grid-auto-flow:row dense;gap:var(--g)}
+/* small tiles (class "half") = clerk-buyable (city) items + Common-rarity loot: 75% of a normal tile (Tim, 2026-12-02). Grid is quarter-columns: normal tiles span 4, small tiles span 3 */
+.wall>.tile{grid-column:span 4}.wall>.tile.half{grid-column:span 3}
 .tile{position:relative;border-radius:12px;padding:8px 8px 6px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 60%,transparent),color-mix(in srgb,var(--rc) 20%,var(--panel)));border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);text-align:center}
 .tile img{width:100%;height:calc(var(--tile,150px)*.8);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .tile .cap{font-size:11px;line-height:1.2;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .q{position:absolute;top:6px;right:8px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:1px 6px}
 .shelf{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 7px;color:var(--ink)}.shelf.top{font-size:13px}.shelf.mute{color:var(--mute);margin-top:12px}
 .wall.small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.wall.small .tile img{height:60px}.wall.small .tile .cap{font-size:10.5px}
-.tile.half{align-self:center;padding:4px 4px 3px;border-radius:9px}.tile.city{opacity:.72;filter:saturate(.55);transition:opacity .15s,filter .15s}.tile.city:hover{opacity:1;filter:none}
-.tile.half img{height:calc(var(--tile,150px)*.4 - 7px)}.tile.half .cap{font-size:9.5px}.tile.half .buy,.tile.half .lo{top:3px;left:3px;font-size:9px;padding:0 4px;border-radius:6px}.tile.half .q{top:auto;bottom:18px;right:3px;font-size:10px;padding:0 4px}.tile.half .gq,.tile.half .seen{bottom:18px;right:3px;font-size:9.5px;padding:0 4px}
+.tile.half{align-self:center;padding:6px 6px 4px;border-radius:10px}.tile.city{opacity:.72;filter:saturate(.55);transition:opacity .15s,filter .15s}.tile.city:hover{opacity:1;filter:none}
+.tile.half img{height:calc(var(--tile,150px)*.6 - 6px)}.tile.half .cap{font-size:10.5px}.tile.half .buy,.tile.half .lo{top:4px;left:4px;font-size:9.5px;padding:0 5px;border-radius:7px}.tile.half .q{top:4px;right:5px;font-size:11px;padding:0 5px}.tile.half .gq,.tile.half .seen{bottom:22px;right:4px;font-size:10px;padding:0 5px}
 .tile.guess{opacity:.62;border-style:dashed}.tile .gq{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}.tile .seen{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:700;background:#1d7a46;color:#fff;border-radius:8px;padding:1px 6px}
 .lk-guess{font-size:13px;margin-top:7px;padding:5px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--mute)}.lk-guess b{color:var(--ink)}.lk-chips span.mine{border-style:solid;font-weight:650}.lk-chips span.mine button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:12px}.lk-found{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;flex-wrap:wrap}.lk-found select{font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.lk-found button{font:inherit;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.lkA .lk-found{display:none}
 .tile .lo{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;letter-spacing:.04em;background:#f2c14e;color:#1a1300;border-radius:8px;padding:1px 6px}.cbar button.hb[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#1a1300}
