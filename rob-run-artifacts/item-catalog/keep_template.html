@@ -377,13 +377,13 @@ body.lkpage #notes{display:none!important}
 @media (max-width:480px){.slgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div class="top">
-<input id="q" type="search" placeholder="Type an item name…  ( / to focus )" autocomplete="off" autofocus>
+<input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
 <div class="tabs"><button id="tCheck" aria-pressed="false">Checklist</button> <button id="tWall" aria-pressed="true">Wall</button> <button id="tItems" aria-pressed="false" hidden>Items</button> <button id="tSets" aria-pressed="false">Sets</button> <button id="tRaid" aria-pressed="false">🎯 Raid</button> <button id="tSell" aria-pressed="false">🏪 City Sellers</button> <button id="tNotes" aria-pressed="false">📝 Notes</button></div>
 
 </div>
 <div class="poibar" id="poibar"></div>
 <main>
-<div class="legend" id="legend">Only collection-set items are shown. Everything else: sell it or drop it. Type a name to check an item (search always covers every store). POI buttons show loot specific to that store type; safe and cabinet loot (in almost every building) is the 🔒 switch on the Wall.</div>
+<div class="legend" id="legend">Only collection-set items are shown. Everything else: sell it or drop it. POI buttons show loot specific to that store type; safe and cabinet loot (in almost every building) is the 🔒 switch on the Wall.</div>
 <div id="wall"></div>
 <div id="check" hidden></div>
 <div id="items" hidden></div>
@@ -881,7 +881,7 @@ document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;
  if(curTab!=='w')tab('w');const bs=[...document.querySelectorAll('#wall .cbar button[data-c]')];const b=bs[d];if(b){cont=b.dataset.c;renderWall()}return}
-if(e.key==='/'&&document.activeElement!==$('#q')&&!e.target.closest('#notes,.npick,input,textarea')){e.preventDefault();$('#q').focus();$('#q').select()}if(e.key==='Escape'&&!e.target.closest('#check,#notes,.npick')){$('#q').value='';render()}});
+if(e.key==='Escape'&&!e.target.closest('#check,#notes,.npick')){$('#q').value='';render()}});
 tab(store.get('rr_tab','w')==='i'?'w':store.get('rr_tab','w'));
 // ---------- Item lookup: search dropdown (A), click card (B), item page (D) ----------
 const LK=(()=>{
@@ -912,7 +912,7 @@ const dd=document.createElement('div');dd.className='lkA';dd.hidden=true;documen
 function matches(q){q=q.toLowerCase();const w=q.split(/\s+/).filter(Boolean);return ALL.filter(i=>{const n=i.n.toLowerCase();return w.every(x=>n.includes(x))}).sort((a,b)=>(b.n.toLowerCase().startsWith(q))-(a.n.toLowerCase().startsWith(q))||(b.sets.length>0)-(a.sets.length>0)||(b.p||0)-(a.p||0)).slice(0,10)}
 function place(){const r=$('#q').getBoundingClientRect();dd.style.left=r.left+'px';dd.style.top=(r.bottom+6)+'px';dd.style.width=Math.min(Math.max(r.width,760),innerWidth-r.left-12)+'px';const h=innerHeight-r.bottom-20;dd.querySelector('.res')&&(dd.querySelector('.res').style.maxHeight=(h-34)+'px');const c=dd.querySelector('.lk-card');if(c)c.style.maxHeight=(h-34)+'px'}
 function drawDD(){const q=$('#q').value.trim();if(q.length<2||document.activeElement!==$('#q')){dd.hidden=true;return}L=matches(q);on=Math.min(on,Math.max(0,L.length-1));
- dd.innerHTML=L.length?`<div class="res">${L.map((i,k)=>`<div class="r${k===on?' on':''}" data-k="${k}" style="--rc:var(--r-${i.r})"><img src="${i.img}" alt=""><div style="min-width:0"><div class="n" style="color:var(--r-${i.r},var(--ink))">${esc(i.n)}</div><div class="s">${i.r} · sells ${fm(i.p)}${i.dp?' · 🛒 '+fm(i.dp):''}${i.bp?' · laptop '+fm(i.bp):''}</div></div>${vchip(i,'v')}</div>`).join('')}</div>${card(L[on],'<div class="lk-acts"><button class="pri" data-open="1">Open item page</button></div>')}<div class="ft"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open item page · <kbd>Esc</kbd> close · <kbd>/</kbd> search from any tab</div>`:`<div class="none" style="grid-column:1/-1">No item called “${esc(q)}” in the catalog.</div>`;
+ dd.innerHTML=L.length?`<div class="res">${L.map((i,k)=>`<div class="r${k===on?' on':''}" data-k="${k}" style="--rc:var(--r-${i.r})"><img src="${i.img}" alt=""><div style="min-width:0"><div class="n" style="color:var(--r-${i.r},var(--ink))">${esc(i.n)}</div><div class="s">${i.r} · sells ${fm(i.p)}${i.dp?' · 🛒 '+fm(i.dp):''}${i.bp?' · laptop '+fm(i.bp):''}</div></div>${vchip(i,'v')}</div>`).join('')}</div>${card(L[on],'<div class="lk-acts"><button class="pri" data-open="1">Open item page</button></div>')}<div class="ft"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open item page · <kbd>Esc</kbd> close · </div>`:`<div class="none" style="grid-column:1/-1">No item called “${esc(q)}” in the catalog.</div>`;
  dd.hidden=false;place()}
 $('#q').addEventListener('input',()=>{on=0;drawDD()});$('#q').addEventListener('focus',drawDD);
 $('#q').addEventListener('keydown',e=>{if(dd.hidden||!L.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on=(on+(e.key==='ArrowDown'?1:L.length-1))%L.length;drawDD();dd.querySelector('.r.on')?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();openPage(L[on].id)}});
