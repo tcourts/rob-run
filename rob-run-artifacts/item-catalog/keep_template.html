@@ -314,6 +314,8 @@ body.lkpage #wall,body.lkpage #check,body.lkpage #items,body.lkpage #setsView,bo
 .npick .n{font-weight:600;font-size:14px;color:var(--rc)}.npick .s{font-size:11.5px;color:var(--mute)}.npick .none{padding:8px;color:var(--mute);font-size:13px}
 @media (max-width:800px){#notes{grid-template-columns:1fr}.nside{position:static;height:auto}}
 body.lkpage #notes{display:none!important}
+.setbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.setbar .lab{font-size:13px;color:var(--mute);margin-right:2px}.setbar .sp{flex-basis:100%;height:0}
+.setbar button{font:inherit;font-size:14px;padding:7px 12px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:38px}.setbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}.setbar button b{font-weight:500;opacity:.65;margin-left:4px}
 .reobar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .reobar.on{border-color:var(--sell)}.reobar .btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .reobar button{font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
@@ -406,7 +408,7 @@ body.lkpage #notes{display:none!important}
 <div id="wall"></div>
 <div id="check" hidden></div>
 <div id="items" hidden></div>
-<div id="setsView" hidden><div id="reobar"></div><div class="sets" id="sets"></div></div>
+<div id="setsView" hidden><div id="setbar" class="setbar"></div><div id="reobar"></div><div class="sets" id="sets"></div></div>
 <div id="notes" hidden></div>
 <div id="raid" hidden></div>
 <div id="sellersView" hidden></div>
@@ -420,6 +422,7 @@ let poi=store.get('rr_poi','');if(poi==='Anywhere (safes, cabinets)')poi='';let 
 let rar=''; // rarity filter removed 2026-11-29: the Wall is already split into rarity bands
 let rsort=store.get('rr_rsort',false);const RARS=['Uncommon','Epic','Legendary','Exotic','Common'];const ROK={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
 let th=Infinity;
+const TYPES=['Basic','Additional','Special','Unique'];let setType=store.get('rr_settype','all'),setGrp=store.get('rr_setgrp','poi');if(setType!=='all'&&!TYPES.includes(setType))setType='all';
 let pins=store.get('rr_pins',[]).filter(l=>DATA.sets.some(s=>s.label===l)); // pinned set labels, in pin order
 const key=(s,n)=>s+'|'+n.toLowerCase();
 const fmt=n=>n==null?'—':'$'+n.toLocaleString();
@@ -461,14 +464,16 @@ const PAL=['#e0794a','#4aa3e0','#55c46b','#c06bd9','#e0c34a','#4ad0c0','#e05a7a'
 const PC={};function pc(p){if(!(p in PC))PC[p]=PAL[Object.keys(PC).length%PAL.length];return PC[p]}
 function renderSets(){const q=$('#q').value.trim().toLowerCase();
 $('#reobar').innerHTML=reobarHTML();
-const qok=s=>!q||s.label.toLowerCase().includes(q)||s.parts.some(p=>p.name.toLowerCase().includes(q));
+const tok=s=>setType==='all'||s.tier===setType;
+$('#setbar').innerHTML=`<span class="lab">Type</span>`+['all',...TYPES].map(t=>`<button data-stype="${t}" aria-pressed="${setType===t}">${t==='all'?'All':t}<b>${t==='all'?DATA.sets.length:DATA.sets.filter(s=>s.tier===t).length}</b></button>`).join('')+(reorder?'':`<span class="sp"></span><span class="lab">Group by</span><button data-sgrp="poi" aria-pressed="${setGrp!=='type'}">Location</button><button data-sgrp="type" aria-pressed="${setGrp==='type'}">Type</button>`);
+const qok=s=>tok(s)&&(!q||s.label.toLowerCase().includes(q)||s.parts.some(p=>p.name.toLowerCase().includes(q)));
 const P=pins.map(l=>setByLabel[l]).filter(qok); // pinned sets skip the POI filter so they always stay on top
 let S=DATA.sets.filter(s=>!pins.includes(s.label)&&qok(s)&&(q||!poi||s.parts.some(p=>p.poi.includes(poi))));
 const here=s=>poi?s.parts.filter(p=>p.poi.includes(poi)).length:0;
-const groupOf=s=>poi?poi:s.primary;
+const byType=setGrp==='type';const groupOf=s=>byType?s.tier:poi?poi:s.primary;
 const groups={};S.forEach(s=>{(groups[groupOf(s)]=groups[groupOf(s)]||[]).push(s)});
 const TIER={Basic:0,Additional:1,Special:2,Unique:3};
-const gnames=Object.keys(groups).sort((a,b)=>(a.startsWith('Anywhere')||a==='City dealer'||a.startsWith('Unknown'))-(b.startsWith('Anywhere')||b==='City dealer'||b.startsWith('Unknown'))||a.localeCompare(b));
+const gnames=byType?TYPES.filter(t=>groups[t]):Object.keys(groups).sort((a,b)=>(a.startsWith('Anywhere')||a==='City dealer'||a.startsWith('Unknown'))-(b.startsWith('Anywhere')||b==='City dealer'||b.startsWith('Unknown'))||a.localeCompare(b));
 const card=s=>{const pinned=pins.includes(s.label);const done=s.parts.every(p=>(have[key(s.label,p.name)]||0)>=p.qty);
 return `<div class="set ${done?'done':''} ${pinned&&!reorder?'pinned':''} ${reorder&&ordOk[s.label]?'ok':''}" style="--pc:${pc(poi||s.primary)}"><h4><span class="st">${s.label}${done?' ✓':''}</span>${reorder?`<button class="okb" data-ok="${s.label}" aria-pressed="${!!ordOk[s.label]}">${ordOk[s.label]?'✓ Matches game':'Matches game'}</button>`:`<button class="pinb" data-pin="${s.label}" aria-pressed="${pinned}" title="${pinned?'Unpin this set':'Pin this set to the top'}">${pinned?'📌 Pinned':'📌 Pin'}</button>`}</h4><div class="sub">${s.reward}${(()=>{const bp=s.parts.filter(p=>p.buy!=null),c=bp.reduce((t,p)=>t+p.buy*p.qty,0);return bp.length?` · ${fmt(c)} at dealers${bp.length<s.parts.length?` (${bp.length} of ${s.parts.length})`:''}`:''})()}</div>${s.parts.map((p,pi)=>{const h=have[key(s.label,p.name)]||0,got=h>=p.qty;
 const ctl=reorder?`<span class="mv"><button data-mv="-1" data-s="${s.label}" data-i="${pi}" ${pi===0?'disabled':''} aria-label="Move up">▲</button><button data-mv="1" data-s="${s.label}" data-i="${pi}" ${pi===s.parts.length-1?'disabled':''} aria-label="Move down">▼</button></span>`:p.buy!=null?`<span class="bp" title="City dealer: ${p.dealer} (citizens only)">${fmt(p.buy)}</span>`:'';const _old=p.qty>1?`<span class="qty"><button data-s="${s.label}" data-n="${p.name}" data-d="-1">−</button>${h}/${p.qty}<button data-s="${s.label}" data-n="${p.name}" data-d="1">+</button></span>`:`<input type="checkbox" data-s="${s.label}" data-n="${p.name}" ${got?'checked':''}>`;
@@ -476,7 +481,7 @@ return `<div class="part ${got?'got':''} ${!reorder&&poi?(p.poi.includes(poi)?'h
 const pinHTML=P.length?`<div class="sgrp pin" style="grid-column:1/-1">📌 Pinned · ${P.length} set${P.length>1?'s':''}<button class="clr" data-unpinall="1">Unpin all</button></div>`+`<div class="pinwrap">${P.map(card).join('')}</div>`:'';
 if(reorder){$('#sets').innerHTML=['Basic','Additional','Special','Unique'].map(t=>{const T=DATA.sets.filter(s=>s.tier===t&&qok(s));if(!T.length)return '';
  return `<div class="sgrp" style="grid-column:1/-1">${t} sets · ${T.filter(s=>ordOk[s.label]).length}/${T.length} checked</div>`+T.map(card).join('')}).join('');return}
-$('#sets').innerHTML=pinHTML+gnames.map(g=>`<div class="sgrp" style="--pc:${pc(g)};grid-column:1/-1">${plab(g)} · ${groups[g].length} set${groups[g].length>1?'s':''}</div>`+groups[g].sort((a,b)=>here(b)-here(a)||TIER[a.tier]-TIER[b.tier]||a.label.localeCompare(b.label)).map(card).join('')).join('')+(!P.length&&!S.length?'<div class="empty" style="grid-column:1/-1">No sets match.</div>':'')}
+$('#sets').innerHTML=pinHTML+gnames.map(g=>`<div class="sgrp" style="--pc:${pc(g)};grid-column:1/-1">${byType?g+' sets · '+(DATA.sets.find(s=>s.tier===g)||{}).reward:plab(g)} · ${groups[g].length} set${groups[g].length>1?'s':''}</div>`+groups[g].sort((a,b)=>here(b)-here(a)||TIER[a.tier]-TIER[b.tier]||(byType?(a.primary||'').localeCompare(b.primary||''):0)||a.label.localeCompare(b.label)).map(card).join('')).join('')+(!P.length&&!S.length?'<div class="empty" style="grid-column:1/-1">No sets match.</div>':'')}
 const ANY='Anywhere (safes, cabinets)';const POIS=[...new Set(DATA.items.flatMap(i=>i.poi))].filter(p=>p!==ANY).sort();const SAFE_LAB='Safes & cabinets (any building)';const plab=p=>p===ANY||p.startsWith('Anywhere')?SAFE_LAB:p;
 // Safes & cabinets are in almost every building, so they are a switch, not a store: on = a store view also shows what its safes can drop
 const onWall=i=>(poi?(i.poi.includes(poi)||(i.lkp||[]).includes(poi)):(!i.poi.length||i.poi.some(p=>p!==ANY)))||(safes&&i.poi.includes(ANY));
@@ -880,6 +885,8 @@ document.addEventListener('change',e=>{if(e.target.id==='slSort'){slSort=e.targe
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sljump]');if(a){e.preventDefault();document.getElementById('sl-'+a.dataset.sljump)?.scrollIntoView({behavior:'smooth',block:'start'})}});
 function render(){if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
+ const ty=e.target.closest('button[data-stype]');if(ty){setType=ty.dataset.stype;store.set('rr_settype',setType);return renderSets()}
+ const gb=e.target.closest('button[data-sgrp]');if(gb){setGrp=gb.dataset.sgrp;store.set('rr_setgrp',setGrp);return renderSets()}
  const mv=e.target.closest('button[data-mv]');if(mv){moveItem(mv.dataset.s,+mv.dataset.i,+mv.dataset.mv);reoMsg='';return renderSets()}
  const ok=e.target.closest('button[data-ok]');if(ok){const l=ok.dataset.ok;if(ordOk[l])delete ordOk[l];else ordOk[l]=true;saveOrd();lastMoved='';reoMsg='';return renderSets()}
  const bt=e.target.closest('#reobar button');if(!bt)return;const id=bt.id;
