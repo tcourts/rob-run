@@ -83,7 +83,8 @@ for s in sets:
         p['r'] = m[0]['rarity'] if m else ''
         ck = CLERK.get(p['name'].lower()); p['buy'] = ck['price'] if ck else None; p['dealer'] = ck['dealer'] if ck else ''
         pois = sorted({x for r in m for x in r['poi_types']} | {x for r in m for x in (SEEN.get(r['id']) or {}).get('poi', [])})
-        if not pois and m and m[0]['source_kind'].startswith('Random'): pois = ['Anywhere (safes, cabinets)']
+        if m and m[0]['source_kind'].startswith('Random'): pois = pois + ['Anywhere (safes, cabinets)']  # a sighting adds a store; safes still drop it
+        p['lk'] = [q for q in ((LIKELY.get(m[0]['id']) or {}).get('poi', []) if m else []) if q not in pois]
         if not pois and m and m[0]['source_kind'] == 'City dealer (buy)': pois = ['City dealer']
         p['poi'] = pois
     from collections import Counter
