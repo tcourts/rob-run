@@ -143,6 +143,21 @@ def _rec(r):
             'dl': ck['dealer'] if ck else ' / '.join(dl), 'dp': dp, 'bp': b.get('bp'), 'res': b.get('res'), 'tier': b.get('tier') or '',
             'tree': tree.group(1) if tree else '', 'unl': _cut(b.get('unl')), 'url': r['page_url']}
 allrows = [_rec(r) for r in items]
+def _hue(f):  # color sort key for the Wall: rainbow order by main hue, greys/blacks last (light to dark)
+    try:
+        from PIL import Image; import colorsys, math
+        im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)).convert('RGBA').resize((40, 40))
+    except Exception:
+        return 999
+    px = [colorsys.rgb_to_hsv(r/255, g/255, b/255) for r, g, b, a in (im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()) if a > 128]
+    if not px: return 999
+    col = [(h, s*v) for h, s, v in px if s > .3 and v > .25]
+    if len(col) < .2*len(px):
+        return 500 + round((1 - sum(v for _, _, v in px)/len(px))*100)
+    x = sum(w*math.cos(2*math.pi*h) for h, w in col); y = sum(w*math.sin(2*math.pi*h) for h, w in col)
+    return round((math.atan2(y, x)/(2*math.pi) % 1)*360)
+for r in rows:
+    r['hu'] = _hue(r['img']) if r['img'] else 999
 data = json.dumps({'items': rows, 'sets': sets, 'buy': buy, 'tables': tables, 'all': allrows, 'tsize': tsize, 'sellers': sellers}, ensure_ascii=False).replace('</', '<\\/')
 page = open(sys.argv[4]).read().replace('__DATA__', data)
 open(OUT, 'w').write(page)
