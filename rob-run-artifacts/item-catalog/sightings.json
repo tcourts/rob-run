@@ -14,6 +14,13 @@
    ],
    "date": "2026-11-29",
    "note": "found in raid"
+  },
+  "pharma_tools_6": {
+   "poi": [
+    "Pharmacy"
+   ],
+   "date": "2026-12-03",
+   "note": "Tim: found in Pharmacy (also drops from safes)"
   }
  }
 }
