@@ -65,7 +65,8 @@ main{padding:10px 16px 40px}
 .tile .q{position:absolute;top:6px;right:8px;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:1px 6px}
 .shelf{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 7px;color:var(--ink)}.shelf.top{font-size:13px}.shelf.mute{color:var(--mute);margin-top:12px}
 .wall.small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.wall.small .tile img{height:60px}.wall.small .tile .cap{font-size:10.5px}
-.tile.half{align-self:center;padding:6px 6px 4px;border-radius:10px}.tile.city{opacity:.72;filter:saturate(.55);transition:opacity .15s,filter .15s}.tile.city:hover{opacity:1;filter:none}
+.tile.half{align-self:center;padding:6px 6px 4px;border-radius:10px}.tile.city{border-style:dashed}
+.kinds{--g:calc(var(--tile,150px)*.066);display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start}.kgrp{min-width:0;max-width:100%}.kgrp>b{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;margin:0 0 6px 2px;color:var(--ink)}.kgrp>b i{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}.ktiles{display:flex;flex-wrap:wrap;gap:var(--g)}.ktiles>.tile{width:calc(var(--tile,150px)*.75)}@media (max-width:700px){.kinds{gap:12px}.kgrp{width:100%}.ktiles>.tile{width:calc((100% - var(--g)*3)/4)}}
 .tile.half img{height:calc(var(--tile,150px)*.6 - 6px)}.tile.half .cap{font-size:10.5px}.tile.half .buy,.tile.half .lo{top:4px;left:4px;font-size:9.5px;padding:0 5px;border-radius:7px}.tile.half .q{top:4px;right:5px;font-size:11px;padding:0 5px}.tile.half .gq,.tile.half .seen{bottom:22px;right:4px;font-size:10px;padding:0 5px}
 .tile.guess{opacity:.62;border-style:dashed}.tile .gq{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}.tile .seen{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:700;background:#1d7a46;color:#fff;border-radius:8px;padding:1px 6px}
 .lk-guess{font-size:13px;margin-top:7px;padding:5px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--mute)}.lk-guess b{color:var(--ink)}.lk-chips span.mine{border-style:solid;font-weight:650}.lk-chips span.mine button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:12px}.lk-found{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;flex-wrap:wrap}.lk-found select{font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.lk-found button{font:inherit;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.lkA .lk-found{display:none}
@@ -509,12 +510,15 @@ const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=
 const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
+const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],['Electronics','💻',/^(laptop|phone|headphones|console|electronics_box|car_device)/],['Alcohol & smokes','🍾',/^(alcohol|cigar|lighter)/],['Weapon care','🔫',/^(gun_grease|gunpowder|weapon|blade)/],['Medical','💊',/^(vial|pharma|condoms|perfume)/],['Car','🚗',/^car_/],['Camping & gear','⛺',/^(equip|burner)/],['Collectibles','🃏',/^(comics|journal|poker|baseball|toy|antique)/]];
+const kindOf=i=>{const f=(i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
+const kindShelves=arr=>{const g={};arr.forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));return `<div class="kinds">${Object.keys(g).sort((a,b)=>a-b).map(k=>{const K=KINDS[k]||['Other','📦'];const t=g[k].sort(RS);return `<div class="kgrp"><b>${K[1]} ${K[0]}<i>${t.length}</i></b><div class="ktiles">${t.map(tile).join('')}</div></div>`}).join('')}</div>`};
 const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b),c=arr.filter(i=>i.b).sort(RS);
 const bands=[...new Set(r.map(i=>i.r))].sort((a,b)=>(BO[a]??9)-(BO[b]??9));
-const band=(b,lab,n,tiles)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div><div class="wall">${tiles}</div>`;
+const band=(b,lab,n,tiles,kd)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div>`+(kd?kindShelves(kd):`<div class="wall">${tiles}</div>`);
 let h=bands.filter(b=>b!=='Common').map(b=>{const t=r.filter(i=>i.r===b).sort(RS);return band(b,b,t.length,t.map(tile).join(''))}).join('');
 const cm=r.filter(i=>i.r==='Common').sort(RS);
-if(cm.length||c.length)h=band('Common',cm.length&&c.length?'Common · buyable in the city':cm.length?'Common':'Buyable in the city',cm.length+c.length,cm.map(tile).join('')+c.map(tile).join(''))+h;
+if(cm.length||c.length)h=band('Common',cm.length&&c.length?'Common · buyable in the city':cm.length?'Common':'Buyable in the city',cm.length+c.length,'',[...cm,...c])+h;
 return h};
 const title=q?`Matches for “${$('#q').value.trim()}”`:(poi||'All stores')+(rar&&!q?` · ${rar} only`:'');
 const nb=L.filter(i=>i.b).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide set items you can also buy from a city clerk">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
