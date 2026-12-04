@@ -1,0 +1,71 @@
+# Builds the Rob Run Toolkit desktop app.
+# - Pull requests and pushes that touch the app or its pages: build Windows + Mac to check nothing broke
+#   (installers attached to the run as artifacts, nothing published).
+# - Push a tag like v1.0.1: build and publish the installers to a GitHub Release
+#   (https://github.com/tcourts/rob-run/releases). Installed Windows copies update themselves from there.
+name: Desktop app
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['desktop/**', 'rob-run-artifacts/item-catalog/**', 'rob-run-artifacts/route/**', 'rob-run-artifacts/looty-bay/**', 'rob-run-artifacts/collections/**', 'rob-run-artifacts/maps/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', 'rob-run-artifacts/item-catalog/**', 'rob-run-artifacts/route/**', 'rob-run-artifacts/looty-bay/**', 'rob-run-artifacts/collections/**', 'rob-run-artifacts/maps/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild Keep or Drop from its template
+        working-directory: rob-run-artifacts/item-catalog
+        env:
+          PYTHONUTF8: '1'
+        run: python keep.py catalog.json ../collections/collection-sets.md keep-or-drop.html keep_template.html
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: desktop
+        shell: bash
+        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+      - name: Build
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          node stage.js
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then PUB=always; else PUB=never; fi
+          npx electron-builder ${{ matrix.target }} --publish $PUB
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rob-run-toolkit-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14

@@ -410,10 +410,12 @@ body.lkpage #notes{display:none!important}
  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
  .tabs button{padding:5px 1px;font-size:10px}
 }
+#toolsView .tframe{display:block;width:100%;height:calc(100vh - 80px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#toolsView .tmap{overflow:auto;border:1px solid var(--line);border-radius:12px}#toolsView .tmap img{display:block;max-width:100%}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
-<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tRaid" aria-pressed="false"><i>🎯</i>Raid</button><button id="tStock" aria-pressed="false"><i>🧺</i>Basic ×5</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button></nav>
+<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tRaid" aria-pressed="false"><i>🎯</i>Raid</button><button id="tStock" aria-pressed="false"><i>🧺</i>Basic ×5</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button><button id="tTools" aria-pressed="false" hidden><i>🧰</i>Tools</button></nav>
 
 </div>
 <div class="poibar" id="poibar"></div>
@@ -427,6 +429,7 @@ body.lkpage #notes{display:none!important}
 <div id="raid" hidden></div>
 <div id="stockp" hidden></div>
 <div id="sellersView" hidden></div>
+<div id="toolsView" hidden></div>
 </main>
 <script>
 const DATA=__DATA__;
@@ -960,7 +963,18 @@ function renderStock5(){const T=s5Targets(),RS=s5Ready(),minN=Math.min(...RS.map
 $('#stockp').addEventListener('click',e=>{const a=e.target.closest('[data-sadd]'),sb=e.target.closest('[data-ssub]');
  if(a){const k=a.dataset.sadd;RD.stock[k]=(RD.stock[k]||0)+1}else if(sb){const k=sb.dataset.ssub;RD.stock[k]=Math.max(0,(RD.stock[k]||0)-1);if(!RD.stock[k])delete RD.stock[k]}else return;saveCl();renderStock5()});
 $('#stockp').addEventListener('change',e=>{if(e.target.id==='s5R'||e.target.id==='s5F'){const v=Math.max(1,Math.round(+e.target.value||1));S5[e.target.id==='s5R'?'R':'F']=v;saveCl();renderStock5()}});
-function render(){if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='p'){$('#poibar').style.display='none';return renderStock5()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+// Tools tab (2026-12-04): the other Rob Run pages, opened inside Keep or Drop. Only shown when the sibling
+// pages are on disk next to this file: the desktop app, or a local copy of the repo (file://). The claude.ai artifact has only this page.
+const HAS_TOOLS=location.protocol==='file:'||!!window.robrunApp;
+const TOOLS=[['route','🧭','Route planner','../route/rob-run-route.html'],['plan','📦','Loot order & Warehouse','../collections/loot-order-warehouse.html'],['lab','🧪','Loot Lab','../looty-bay/loot-lab.html'],['curve','📈','Loot Curve','../looty-bay/loot-curve.html'],['gallery','🗂️','Item catalog','gallery.html'],['map','🗺️','Map','../maps/looty-bay-poi-map.png']];
+let curTool=store.get('rr_tool','route');
+function renderTools(){const v=$('#toolsView');if(!TOOLS.some(x=>x[0]===curTool))curTool=TOOLS[0][0];const t=TOOLS.find(x=>x[0]===curTool);
+ const bar=`<div class="cbar tbar">${TOOLS.map(x=>`<button data-tool="${x[0]}" aria-pressed="${x[0]===curTool}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
+ const fr=v.querySelector('iframe');if(fr&&fr.dataset.tool===curTool){v.querySelector('.tbar').outerHTML=bar;return}
+ const body=t[3].endsWith('.png')?`<div class="tmap"><img src="${t[3]}" alt="${t[2]}"></div>`:`<iframe class="tframe" data-tool="${t[0]}" src="${t[3]}" title="${t[2]}"></iframe>`;
+ v.innerHTML=bar+body}
+document.addEventListener('click',e=>{const b=e.target.closest('#toolsView [data-tool]');if(!b||b.tagName==='IFRAME')return;curTool=b.dataset.tool;store.set('rr_tool',curTool);renderTools()});
+function render(){if(curTab==='t'){$('#poibar').style.display='none';return renderTools()}if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='p'){$('#poibar').style.display='none';return renderStock5()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
  const ty=e.target.closest('button[data-stype]');if(ty){setType=ty.dataset.stype;store.set('rr_settype',setType);return renderSets()}
  const gb=e.target.closest('button[data-sgrp]');if(gb){setGrp=gb.dataset.sgrp;store.set('rr_setgrp',setGrp);return renderSets()}
@@ -978,14 +992,14 @@ const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.datas
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
 
-let curTab='w';const TABS=['c','w','s','r','p','b','n'];const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#tStock').setAttribute('aria-pressed',t==='p');$('#stockp').hidden=t!=='p';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#legend').hidden=t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
-$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');$('#tStock').onclick=()=>tab('p');$('#tSell').onclick=()=>tab('b');
+let curTab='w';const TABS=['c','w','s','r','p','b','n'].concat(HAS_TOOLS?['t']:[]);const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#tStock').setAttribute('aria-pressed',t==='p');$('#stockp').hidden=t!=='p';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#tTools').setAttribute('aria-pressed',t==='t');$('#toolsView').hidden=t!=='t';$('#legend').hidden=t==='t'||t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
+$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');$('#tStock').onclick=()=>tab('p');$('#tSell').onclick=()=>tab('b');$('#tTools').onclick=()=>tab('t');
 document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const inQ=document.activeElement===$('#q');
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;
  if(curTab!=='w')tab('w');const bs=[...document.querySelectorAll('#wall .cbar button[data-c]')];const b=bs[d];if(b){cont=b.dataset.c;renderWall()}return}
 if(e.key==='Escape'&&!e.target.closest('#check,#notes,.npick')){$('#q').value='';render()}});
-tab(store.get('rr_tab','w')==='i'?'w':store.get('rr_tab','w'));
+$('#tTools').hidden=!HAS_TOOLS;tab(store.get('rr_tab','w')==='i'?'w':store.get('rr_tab','w'));
 // ---------- Item lookup: search dropdown (A), click card (B), item page (D) ----------
 const LK=(()=>{
 const ALL=DATA.all,BYID=Object.fromEntries(ALL.map(i=>[i.id,i])),BYN={};ALL.forEach(i=>{const k=i.n.toLowerCase();if(!BYN[k])BYN[k]=i});
