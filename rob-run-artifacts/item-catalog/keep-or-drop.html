@@ -519,8 +519,12 @@ const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b),c=arr.filt
 const bands=[...new Set(r.map(i=>i.r))].sort((a,b)=>(BO[a]??9)-(BO[b]??9));
 const band=(b,lab,n,tiles,kd)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div>`+(kd?`<div class="kord"><span>Inside each group:</span><button data-kord="color" aria-pressed="${kOrd==='color'}">🎨 By color</button><button data-kord="price" aria-pressed="${kOrd!=='color'}">💲 By price</button></div>`+kindShelves(kd):`<div class="wall">${tiles}</div>`);
 let h=bands.filter(b=>b!=='Common').map(b=>{const t=r.filter(i=>i.r===b).sort(RS);return band(b,b,t.length,t.map(tile).join(''))}).join('');
-const cm=r.filter(i=>i.r==='Common').sort(RS);
-if(cm.length||c.length)h=band('Common',cm.length&&c.length?'Common · buyable in the city':cm.length?'Common':'Buyable in the city',cm.length+c.length,'',[...cm,...c])+h;
+// grey Common-rarity tiles sit together in their own band; the city-buyable rest is grouped by type
+const cm=[...r.filter(i=>i.r==='Common'),...c.filter(i=>i.r==='Common')].sort(RS),cb=c.filter(i=>i.r!=='Common');
+let top='';
+if(cm.length)top+=band('Common','Common',cm.length,cm.map(tile).join(''));
+if(cb.length)top+=band('Uncommon','Buyable in the city',cb.length,'',cb);
+h=top+h;
 return h};
 const title=q?`Matches for “${$('#q').value.trim()}”`:(poi||'All stores')+(rar&&!q?` · ${rar} only`:'');
 const nb=L.filter(i=>i.b).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide set items you can also buy from a city clerk">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
