@@ -1,0 +1,86 @@
+{
+  "name": "rob-run-toolkit",
+  "productName": "Rob Run Toolkit",
+  "version": "1.0.0",
+  "description": "Keep or Drop and the other Rob Run planning tools in one desktop app.",
+  "author": "tcourts",
+  "license": "UNLICENSED",
+  "private": true,
+  "homepage": "https://github.com/tcourts/rob-run",
+  "main": "main.js",
+  "scripts": {
+    "stage": "node stage.js",
+    "start": "node stage.js && electron .",
+    "dist": "node stage.js && electron-builder",
+    "dist:win": "node stage.js && electron-builder --win",
+    "dist:mac": "node stage.js && electron-builder --mac"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.tcourts.robrun",
+    "productName": "Rob Run Toolkit",
+    "artifactName": "Rob-Run-Toolkit-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tcourts",
+        "repo": "rob-run",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Rob Run Toolkit"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png"
+    }
+  }
+}

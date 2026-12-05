@@ -1,0 +1,92 @@
+# Builds the Rob Run Toolkit desktop app.
+# - Pull requests and pushes that touch the app or its pages: build Windows + Mac to check nothing broke
+#   (installers attached to the run as artifacts, nothing published).
+# - Every push to main (a merged PR) publishes a new GitHub Release, version 1.0.<run number>, with the
+#   Windows installer, the Mac .dmg and a no-install zip (unzip, open "OPEN ME - Keep or Drop.html").
+#   The newest one is always at https://github.com/tcourts/rob-run/releases/latest
+#   Installed Windows copies update themselves from there.
+# - Push a tag like v2.0.0 to publish a release with a version you pick.
+name: Desktop app
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['desktop/**', 'rob-run-artifacts/item-catalog/**', 'rob-run-artifacts/route/**', 'rob-run-artifacts/looty-bay/**', 'rob-run-artifacts/collections/**', 'rob-run-artifacts/maps/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', 'rob-run-artifacts/item-catalog/**', 'rob-run-artifacts/route/**', 'rob-run-artifacts/looty-bay/**', 'rob-run-artifacts/collections/**', 'rob-run-artifacts/maps/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild Keep or Drop from its template
+        working-directory: rob-run-artifacts/item-catalog
+        env:
+          PYTHONUTF8: '1'
+        run: python keep.py catalog.json ../collections/collection-sets.md keep-or-drop.html keep_template.html
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+      - name: Set version (tag, or 1.0.<run number> on main)
+        id: ver
+        working-directory: desktop
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then V="1.0.${GITHUB_RUN_NUMBER}"
+          else V=""; fi
+          if [[ -n "$V" ]]; then npm version --no-git-tag-version --allow-same-version "$V"; fi
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+      - name: Build
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          node stage.js
+          if [[ -n "${{ steps.ver.outputs.v }}" ]]; then PUB=always; else PUB=never; fi
+          npx electron-builder ${{ matrix.target }} --publish $PUB
+      - name: Attach the no-install zip to the release
+        if: matrix.os == 'macos-latest' && steps.ver.outputs.v != ''
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="${{ steps.ver.outputs.v }}"
+          mkdir -p "zip/Rob Run Toolkit" && cp -R web/. "zip/Rob Run Toolkit/"
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=item-catalog/keep-or-drop.html"><title>Rob Run Toolkit</title><a href="item-catalog/keep-or-drop.html">Open Keep or Drop</a>\n' > "zip/Rob Run Toolkit/OPEN ME - Keep or Drop.html"
+          (cd zip && zip -qr "../Rob-Run-Toolkit-$V-no-install.zip" "Rob Run Toolkit")
+          for i in 1 2 3 4 5 6; do gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break; sleep 20; done
+          gh release upload "v$V" "Rob-Run-Toolkit-$V-no-install.zip" --repo "$GITHUB_REPOSITORY" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rob-run-toolkit-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
