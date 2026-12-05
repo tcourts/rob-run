@@ -508,7 +508,7 @@ $('#poibar').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.va
 function renderWall(){setTile(tileSz);const q=$('#q').value.trim().toLowerCase();
 if(lastPoi!==poi){cont='';lastPoi=poi}
 const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};const lo=i=>i.r==='Uncommon'||i.r==='Common';
-let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!i.b))));
+let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!(i.b&&i.r==='Uncommon')))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
 const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
@@ -531,7 +531,7 @@ if(cm.length)top+=band('Common','Common',cm.length,cm.map(tile).join(''));
 if(cb.length)top+=band('Uncommon','Buyable in the city',cb.length,'',cb);
 h=top+h;
 return h};
-const nb=L.filter(i=>i.b).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide set items you can also buy from a city clerk">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
+const nb=L.filter(i=>i.b&&i.r==='Uncommon').length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide green (Uncommon) set items you can also buy from a city clerk. Rarer buyable items like the HUBRID Laptop stay.">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
 const grouped=poi&&poi!==ANY&&!q;
 if(!grouped){L.sort(srt);$('#hbslot')&&($('#hbslot').innerHTML=hh);$('#wall').innerHTML=(L.length?shelves(L):'<div class="empty">Nothing to keep here. Sell it all.</div>');return}
 const G={};DATA.items.filter(i=>i.sets.length&&onWall(i)).forEach(i=>groupsOf(i).forEach(g=>G[g]=G[g]||[]));L.forEach(i=>groupsOf(i).forEach(g=>G[g].push(i)));
