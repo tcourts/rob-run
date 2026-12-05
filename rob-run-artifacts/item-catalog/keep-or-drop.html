@@ -507,11 +507,11 @@ $('#poibar').addEventListener('input',e=>{if(e.target.id==='tsz'){setTile(e.targ
 $('#poibar').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.value=150;setTile(150);store.set('rr_tile',150)}});
 function renderWall(){setTile(tileSz);const q=$('#q').value.trim().toLowerCase();
 if(lastPoi!==poi){cont='';lastPoi=poi}
-const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
+const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};const lo=i=>i.r==='Uncommon'||i.r==='Common';
 let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!i.b))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
-const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${i.b||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
+const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
 const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
@@ -519,7 +519,8 @@ const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],
 const kOrd='color';const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>hk(a)-hk(b)||b.p-a.p;
 const kindOf=i=>{const f=(i.f||i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
 const kindShelves=arr=>{const g={};arr.forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));return `<div class="kinds">${Object.keys(g).sort((a,b)=>a-b).map(k=>{const K=KINDS[k]||['Other','📦'];const t=g[k].sort(kOrd==='color'?HS:RS);return `<div class="kgrp"><b>${K[1]} ${K[0]}<i>${t.length}</i></b><div class="ktiles">${t.map(tile).join('')}</div></div>`}).join('')}</div>`};
-const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b),c=arr.filter(i=>i.b).sort(RS);
+// city-buyable shelf is for the cheap Uncommon/Common clerk items; a buyable Epic+ item (e.g. HUBRID Laptop) stays in its rarity band with its 🛒 price
+const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b||!lo(i)),c=arr.filter(i=>i.b&&lo(i)).sort(RS);
 const bands=[...new Set(r.map(i=>i.r))].sort((a,b)=>(BO[a]??9)-(BO[b]??9));
 const band=(b,lab,n,tiles,kd)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div>`+(kd?kindShelves(kd):`<div class="wall">${tiles}</div>`);
 let h=bands.filter(b=>b!=='Common').map(b=>{const t=r.filter(i=>i.r===b).sort(RS);return band(b,b,t.length,t.map(tile).join(''))}).join('');
