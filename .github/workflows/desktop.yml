@@ -21,7 +21,27 @@ permissions:
   contents: write
 
 jobs:
+  # On a release run, create the GitHub Release once up front. Otherwise the Windows and Mac builds both
+  # try to create it at the same moment and one fails with "Published releases must have a valid tag".
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.ver.outputs.v }}
+    steps:
+      - id: ver
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then V="1.0.${GITHUB_RUN_NUMBER}"
+          else V=""; fi
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if [[ -n "$V" ]] && ! gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$V" --notes "Rob Run Toolkit $V. Windows: the .exe. Mac: the .dmg. No install: the zip, then open \"OPEN ME - Keep or Drop.html\"."
+          fi
   build:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
