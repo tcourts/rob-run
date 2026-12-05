@@ -48,6 +48,7 @@ main{padding:10px 16px 40px}
 .poibar button[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
 .poibar .rsep{flex-basis:100%;height:0}.poibar button.rb{font-weight:600}.poibar button.rb[aria-pressed=true]{background:var(--rc);border-color:var(--rc);color:#111}.poibar .rlab{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
 .poibar .cnt{opacity:.7;font-size:11px;margin-left:4px}
+#hbslot{display:contents}.poibar button.hb[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#1a1300}.poibar .tsz{align-self:center}
 .sgrp{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--pc);font-weight:700}
 .pn{min-width:0;overflow-wrap:anywhere}.ptags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
 .pnm{font-weight:600;color:var(--ink)}.rd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;position:relative;top:-1px}
@@ -66,7 +67,6 @@ main{padding:10px 16px 40px}
 .shelf{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 7px;color:var(--ink)}.shelf.top{font-size:13px}.shelf.mute{color:var(--mute);margin-top:12px}
 .wall.small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.wall.small .tile img{height:60px}.wall.small .tile .cap{font-size:10.5px}
 .tile.half{align-self:center;padding:6px 6px 4px;border-radius:10px}.tile.city{border-style:dashed}
-.kord{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;font-size:12px;color:var(--mute)}.kord button{font:inherit;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}.kord button[aria-pressed=true]{border-color:var(--r-Uncommon);background:color-mix(in srgb,var(--r-Uncommon) 18%,var(--panel))}
 .kinds{--g:calc(var(--tile,150px)*.066);display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start}.kgrp{min-width:0;max-width:100%}.kgrp>b{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;margin:0 0 6px 2px;color:var(--ink)}.kgrp>b i{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}.ktiles{display:flex;flex-wrap:wrap;gap:var(--g)}.ktiles>.tile{width:calc(var(--tile,150px)*.75)}@media (max-width:700px){.kinds{gap:12px}.kgrp{width:100%}.ktiles>.tile{width:calc((100% - var(--g)*3)/4)}}
 .tile.half img{height:calc(var(--tile,150px)*.6 - 6px)}.tile.half .cap{font-size:10.5px}.tile.half .buy,.tile.half .lo{top:4px;left:4px;font-size:9.5px;padding:0 5px;border-radius:7px}.tile.half .q{top:4px;right:5px;font-size:11px;padding:0 5px}.tile.half .gq,.tile.half .seen{bottom:22px;right:4px;font-size:10px;padding:0 5px}
 .tile.guess{opacity:.62;border-style:dashed}.tile .gq{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 6px}.tile .seen{position:absolute;bottom:26px;right:6px;font-size:11px;font-weight:700;background:#1d7a46;color:#fff;border-radius:8px;padding:1px 6px}
@@ -77,7 +77,7 @@ main{padding:10px 16px 40px}
 .rails{display:flex;flex-direction:column;gap:10px}.rail{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}.rl{position:sticky;top:calc(var(--toph,64px) + 50px);border-left:4px solid var(--rc);padding:4px 0 4px 10px;color:var(--rc);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.rl b{display:block;font-size:30px;line-height:1;letter-spacing:0}
 .cbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cbar button{font:inherit;font-size:13px;padding:6px 11px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}.cbar button[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}.cbar kbd,.poibar kbd{background:transparent;color:inherit;border-color:currentColor;font-size:10px;margin-right:5px;opacity:.75;padding:0 4px}
 .cbar .cnt{opacity:.7;font-size:11px;margin-left:4px}.cbar .lab{font-size:12px;color:var(--mute);align-self:center}.whd{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
-.wallhead{display:flex;align-items:baseline;gap:12px;margin:2px 0 10px;flex-wrap:wrap}.tsz{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.tsz input{width:160px;accent-color:var(--have)}.wallhead b{font-size:18px}
+.tsz{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.tsz input{width:160px;accent-color:var(--have)}
 .empty{color:var(--mute);padding:20px 0}
 .clwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 /* A: goals | kit with cash boxes under it.  B: cash strip on top, goals | kit.  C: goals | kit | cash boxes */
@@ -493,9 +493,9 @@ const ANY='Anywhere (safes, cabinets)';const POIS=[...new Set(DATA.items.flatMap
 // Safes & cabinets are in almost every building, so they are a switch, not a store: on = a store view also shows what its safes can drop
 const onWall=i=>(poi?(i.poi.includes(poi)||(i.lkp||[]).includes(poi)):(!i.poi.length||i.poi.some(p=>p!==ANY)))||(safes&&i.poi.includes(ANY));
 function renderPoiBar(){
-$('#poibar').innerHTML=`<button data-p="" aria-pressed="${!poi}">All</button>`+POIS.map(p=>{const its=DATA.items.filter(i=>i.poi.includes(p));const k=its.filter(i=>i.sets.length).length;if(!k)return '';return `<button style="border-color:${pc(p)}" class="${p===ANY?'any':''}" data-p="${p}" aria-pressed="${poi===p}">${p}<span class="cnt">${k}</span></button>`}).join('')+(curTab!=='w'?'':`<button class="safesw" data-safe="1" aria-pressed="${safes}" title="Safes, cabinets and drawers are in almost every building. On: the store you pick also shows the set items its safes can drop."><span class="sw"></span>🔒 Include safe &amp; cabinet loot<span class="cnt">${DATA.items.filter(i=>i.sets.length&&i.poi.includes(ANY)).length}</span></button>`);
+$('#poibar').innerHTML=`<button data-p="" aria-pressed="${!poi}">All</button>`+POIS.map(p=>{const its=DATA.items.filter(i=>i.poi.includes(p));const k=its.filter(i=>i.sets.length).length;if(!k)return '';return `<button style="border-color:${pc(p)}" class="${p===ANY?'any':''}" data-p="${p}" aria-pressed="${poi===p}">${p}<span class="cnt">${k}</span></button>`}).join('')+(curTab!=='w'?'':`<button class="safesw" data-safe="1" aria-pressed="${safes}" title="Safes, cabinets and drawers are in almost every building. On: the store you pick also shows the set items its safes can drop."><span class="sw"></span>🔒 Safe &amp; cabinet loot<span class="cnt">${DATA.items.filter(i=>i.sets.length&&i.poi.includes(ANY)).length}</span></button><span id="hbslot"></span>${TSZ()}`);
 document.documentElement.style.setProperty('--toph','0px')} // page buttons now live in a side rail / bottom bar, so nothing sits above the sticky bars
-$('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
+$('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const hb=e.target.closest('button[data-hb]');if(hb){hideBuy=!hideBuy;store.set('rr_hidebuy',hideBuy);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
 const CNAME={'Trash cans':'Collectibles (art & antiques)','Jewelry (display cases)':'Jewelry display cases'};
 const DRAW='Drawers, cabinets, safes',FIXED='Fixed spots';
 let cont='',hideHave=false,lastPoi=null,hideBuy=store.get('rr_hidebuy',false);
@@ -503,8 +503,8 @@ const GUESS='Probably here (unconfirmed)',MINE='Your sightings';
 function groupsOf(i){if(!poi||poi===ANY)return[];if(!i.poi.includes(poi)&&(i.lkp||[]).includes(poi))return[GUESS];if((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi))return[MINE];if(i.poi.includes(ANY)&&!i.poi.includes(poi))return[DRAW];const g=i.t.filter(t=>(DATA.tables[t]||[]).includes(poi)).map(t=>CNAME[t]||t);return g.length?g:[FIXED]}
 let tileSz=+store.get('rr_tile',150)||150;const setTile=v=>{tileSz=Math.max(90,Math.min(280,+v||150));$('#wall').style.setProperty('--tile',tileSz+'px')};
 const TSZ=()=>`<label class="tsz" title="Tile size (double-click to reset)">Tile size <input type="range" id="tsz" min="90" max="280" step="5" value="${tileSz}"></label>`;
-$('#wall').addEventListener('input',e=>{if(e.target.id==='tsz'){setTile(e.target.value);store.set('rr_tile',tileSz)}});
-$('#wall').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.value=150;setTile(150);store.set('rr_tile',150)}});
+$('#poibar').addEventListener('input',e=>{if(e.target.id==='tsz'){setTile(e.target.value);store.set('rr_tile',tileSz)}});
+$('#poibar').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.value=150;setTile(150);store.set('rr_tile',150)}});
 function renderWall(){setTile(tileSz);const q=$('#q').value.trim().toLowerCase();
 if(lastPoi!==poi){cont='';lastPoi=poi}
 const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
@@ -516,27 +516,26 @@ const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]|
 const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
 const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],['Electronics','💻',/^(laptop|phone|headphones|console|electronics_box|car_device)/],['Alcohol & smokes','🍾',/^(alcohol|cigar|lighter)/],['Weapon care','🔫',/^(gun_grease|gunpowder|weapon|blade)/],['Medical','💊',/^(vial|pharma|condoms|perfume)/],['Car','🚗',/^car_/],['Camping & gear','⛺',/^(equip|burner)/],['Collectibles','🃏',/^(comics|journal|poker|baseball|toy|antique)/]];
-let kOrd=store.get('rr_kord','color');const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>hk(a)-hk(b)||b.p-a.p;
+const kOrd='color';const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>hk(a)-hk(b)||b.p-a.p;
 const kindOf=i=>{const f=(i.f||i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
 const kindShelves=arr=>{const g={};arr.forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));return `<div class="kinds">${Object.keys(g).sort((a,b)=>a-b).map(k=>{const K=KINDS[k]||['Other','📦'];const t=g[k].sort(kOrd==='color'?HS:RS);return `<div class="kgrp"><b>${K[1]} ${K[0]}<i>${t.length}</i></b><div class="ktiles">${t.map(tile).join('')}</div></div>`}).join('')}</div>`};
 const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b),c=arr.filter(i=>i.b).sort(RS);
 const bands=[...new Set(r.map(i=>i.r))].sort((a,b)=>(BO[a]??9)-(BO[b]??9));
-const band=(b,lab,n,tiles,kd)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div>`+(kd?`<div class="kord"><span>Inside each group:</span><button data-kord="color" aria-pressed="${kOrd==='color'}">🎨 By color</button><button data-kord="price" aria-pressed="${kOrd!=='color'}">💲 By price</button></div>`+kindShelves(kd):`<div class="wall">${tiles}</div>`);
+const band=(b,lab,n,tiles,kd)=>`<div class="band" style="--rc:var(--r-${b})"><span>${lab}</span><i>${n}</i></div>`+(kd?kindShelves(kd):`<div class="wall">${tiles}</div>`);
 let h=bands.filter(b=>b!=='Common').map(b=>{const t=r.filter(i=>i.r===b).sort(RS);return band(b,b,t.length,t.map(tile).join(''))}).join('');
 const cm=r.filter(i=>i.r==='Common').sort(RS);
 if(cm.length||c.length)h=band('Common',cm.length&&c.length?'Common · buyable in the city':cm.length?'Common':'Buyable in the city',cm.length+c.length,'',[...cm,...c])+h;
 return h};
-const title=q?`Matches for “${$('#q').value.trim()}”`:(poi||'All stores')+(rar&&!q?` · ${rar} only`:'');
 const nb=L.filter(i=>i.b).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide set items you can also buy from a city clerk">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
 const grouped=poi&&poi!==ANY&&!q;
-if(!grouped){L.sort(srt);$('#wall').innerHTML=`<div class="wallhead"><b>${title}</b><span class="sub">${L.length} items to extract with. Anything not shown here: sell it.</span>${TSZ()}</div><div class="cbar">${hh}</div>`+(L.length?shelves(L):'<div class="empty">Nothing to keep here. Sell it all.</div>');return}
+if(!grouped){L.sort(srt);$('#hbslot')&&($('#hbslot').innerHTML=hh);$('#wall').innerHTML=(L.length?shelves(L):'<div class="empty">Nothing to keep here. Sell it all.</div>');return}
 const G={};DATA.items.filter(i=>i.sets.length&&onWall(i)).forEach(i=>groupsOf(i).forEach(g=>G[g]=G[g]||[]));L.forEach(i=>groupsOf(i).forEach(g=>G[g].push(i)));
 const GO=g=>g===DRAW?4:g===GUESS?3:g===MINE?2:g===FIXED?1:0;const order=Object.keys(G).sort((a,b)=>GO(a)-GO(b)||a.localeCompare(b));
 if(cont&&!G[cont])cont='';
 const shown=cont?[cont]:order;const n=new Set(shown.flatMap(g=>G[g])).size;
-const bar=`<div class="cbar"><span class="lab">Opening:</span><button data-c="" aria-pressed="${!cont}"><kbd>0</kbd>Any container<span class="cnt">${new Set(L).size}</span></button>`+order.map((g,k)=>`<button data-c="${g}" aria-pressed="${cont===g}">${k<9?`<kbd>${k+1}</kbd>`:''}${g}<span class="cnt">${G[g].length}</span></button>`).join('')+hh+`</div>`;
-$('#wall').innerHTML=`<div class="wallhead"><b>${title}${cont?' · '+cont:''}</b><span class="sub">${n} items to extract with. Anything not shown here: sell it.</span>${TSZ()}</div>`+bar+(n?shelves(shown.flatMap(g=>G[g])):'<div class="empty">Nothing to keep here. Sell it all.</div>')}
-$('#wall').addEventListener('click',e=>{const c=e.target.closest('button[data-c]');if(c){cont=c.dataset.c;return renderWall()}const ko=e.target.closest('button[data-kord]');if(ko){store.set('rr_kord',ko.dataset.kord);return renderWall()}const hb=e.target.closest('button[data-hb]');if(hb){hideBuy=!hideBuy;store.set('rr_hidebuy',hideBuy);return renderWall()}const h=e.target.closest('button[data-hh]');if(h){hideHave=!hideHave;store.set('rr_hidehave',hideHave);renderWall()}});
+const bar=`<div class="cbar"><span class="lab">Opening:</span><button data-c="" aria-pressed="${!cont}"><kbd>0</kbd>Any container<span class="cnt">${new Set(L).size}</span></button>`+order.map((g,k)=>`<button data-c="${g}" aria-pressed="${cont===g}">${k<9?`<kbd>${k+1}</kbd>`:''}${g}<span class="cnt">${G[g].length}</span></button>`).join('')+`</div>`;
+$('#hbslot')&&($('#hbslot').innerHTML=hh);$('#wall').innerHTML=bar+(n?shelves(shown.flatMap(g=>G[g])):'<div class="empty">Nothing to keep here. Sell it all.</div>')}
+$('#wall').addEventListener('click',e=>{const c=e.target.closest('button[data-c]');if(c){cont=c.dataset.c;return renderWall()}const h=e.target.closest('button[data-hh]');if(h){hideHave=!hideHave;store.set('rr_hidehave',hideHave);renderWall()}});
 // ---------- Checklist ----------
 const BUY=DATA.buy||[];const BUYID=Object.fromEntries(BUY.map(b=>[b.id,b]));const LAP=BUY.filter(b=>!b.loot);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
