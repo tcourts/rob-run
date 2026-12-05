@@ -405,7 +405,7 @@ body.lkpage #notes{display:none!important}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
-<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tRaid" aria-pressed="false"><i>🎯</i>Raid</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button><button id="tTools" aria-pressed="false" hidden><i>🧰</i>Tools</button></nav>
+<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button><button id="tTools" aria-pressed="false" hidden><i>🧰</i>Tools</button></nav>
 
 </div>
 <div class="poibar" id="poibar"></div>
@@ -416,7 +416,7 @@ body.lkpage #notes{display:none!important}
 <div id="items" hidden></div>
 <div id="setsView" hidden><div id="setbar" class="setbar"></div><div id="reobar"></div><div class="sets" id="sets"></div></div>
 <div id="notes" hidden></div>
-<div id="raid" hidden></div>
+
 <div id="sellersView" hidden></div>
 <div id="toolsView" hidden></div>
 </main>
@@ -834,58 +834,6 @@ $('#notes').addEventListener('click',e=>{const t=e.target;
  const td=t.closest('#ned .ntodo');if(td&&t===td&&e.offsetX<24){td.dataset.done=td.dataset.done==='1'?'0':'1';nSave()}},false);
 $('#notes').addEventListener('focusout',e=>{if(e.target.id==='ned'||e.target.id==='ntitle')nSaveNow()});
 
-// ---------- Raid tab: Next raid pick (2026-12-01) ----------
-// cl.raid rides in Backup: sets = collections on your table(s), stock = {item name lower: count stored}, clerk = also rank clerk-buyable items.
-// Odds: a store's loot spot rolls one table, so an item is 1 in (table size) per roll. Fixed spots and guesses get small placeholder weights.
-if(!cl.raid||typeof cl.raid!=='object')cl.raid={sets:[],stock:{},clerk:false};
-const RD=cl.raid;if(!Array.isArray(RD.sets))RD.sets=[];if(!RD.stock)RD.stock={};
-const RBYN={};DATA.all.forEach(i=>{const k=i.n.toLowerCase();if(!RBYN[k])RBYN[k]=i});
-const rk=n=>String(n).toLowerCase();const R_SPOT=0.1,R_GUESS=0.04,R_CLERK=0.5;
-function rNeeds(){const m={};RD.sets.forEach(l=>{const s=setByLabel[l];if(!s)return;s.parts.forEach(p=>{const k=rk(p.name);const x=m[k]||(m[k]={k,name:p.name,p,qty:0,sets:[]});x.qty+=p.qty;x.sets.push(l)})});
- return Object.values(m).map(x=>{x.have=Math.min(RD.stock[x.k]||0,x.qty);x.left=x.qty-x.have;x.i=RBYN[x.k];x.buy=x.p.buy!=null?x.p.buy:(x.i&&x.i.dp!=null?x.i.dp:null);return x})}
-function rScore(needs){const by={};needs.filter(x=>x.left>0&&x.i&&(RD.clerk||x.buy==null)).forEach(x=>{const i=x.i;
-  new Set([...i.poi.filter(p=>p!==ANY),...(i.lkp||[])]).forEach(P=>{const ts=i.t.filter(t=>(DATA.tables[t]||[]).includes(P));let w,how,g=false;
-   if(ts.length){w=ts.reduce((a,t)=>a+1/(DATA.tsize[t]||10),0);how=ts.map(t=>(CNAME[t]||t)+' · 1 in '+(DATA.tsize[t]||'?')).join(' + ')}
-   else if(i.poi.includes(P)){w=R_SPOT;how='Fixed spot · odds unknown'}else{w=R_GUESS;how='Unconfirmed guess';g=true}
-   if(x.buy!=null)w*=R_CLERK;const b=by[P]||(by[P]={P,s:0,its:[]});b.s+=w;b.its.push({x,w,how,g})})});
- return Object.values(by).map(b=>{b.its.sort((a,c)=>c.w-a.w);b.solid=b.its.filter(t=>!t.g).length;return b}).sort((a,b)=>b.s-a.s||b.solid-a.solid)}
-// Looty Bay areas, read off the robrun.info map Tim shared 2026-12-01 (28 buildings; districts from wiki_buildings_raw.json).
-// Art Gallery = bottom of the middle island, Bank = top of Downtown (Tim confirmed 2026-12-01).
-const R_AREAS=[
- {a:'Loraine Hills',note:'North end of the west island',st:{'Cottage / Mansion':5}},
- {a:'Sunny Beach',note:'South end of the west island',st:{'Hotel':3,'Jewelry Store':1,'Convenience Store':1,'Electronics Store':1,'Pharmacy':1,'Strip Club':1,'Gun Shop':1,'Equipment Store':1,'Café':1}},
- {a:'Middle island',note:'Small island in the middle',st:{'Police Station':1,'Art Gallery':1}},
- {a:'Downtown',note:'East island',st:{'Bank':1,'Electronics Store':1,'Convenience Store':2,'Gas Station':1,'Pharmacy':1,'Café':1,'Jewelry Store':1,'Equipment Store':1,'Gun Shop':1}}];
-const R_NEAR={'Loraine Hills':['Sunny Beach','Downtown'],'Sunny Beach':['Loraine Hills','Middle island'],'Middle island':['Sunny Beach','Downtown'],'Downtown':['Middle island','Loraine Hills']};
-const rAreasOf=P=>R_AREAS.filter(z=>z.st[P]).map(z=>z.a+(z.st[P]>1?' ×'+z.st[P]:''));
-function rBestArea(ranked){const out=R_AREAS.map(z=>{const best={};ranked.forEach(b=>{if(!z.st[b.P])return;b.its.forEach(t=>{if(t.g)return;const k=t.x.k;if(!best[k]||best[k].w<t.w)best[k]={w:t.w,P:b.P}})});
-  const ks=Object.keys(best);const stores=[...new Set(ks.map(k=>best[k].P))].sort((p,q)=>ks.filter(k=>best[k].P===q).length-ks.filter(k=>best[k].P===p).length);
-  return {z,n:ks.length,s:ks.reduce((a,k)=>a+best[k].w,0),stores}}).filter(x=>x.n).sort((a,b)=>b.s-a.s||b.n-a.n);return out}
-function rSetDone(l){const s=setByLabel[l];return s&&s.parts.every(p=>(RD.stock[rk(p.name)]||0)>=p.qty)}
-function renderRaid(){const needs=rNeeds(),act=RD.sets.filter(l=>setByLabel[l]),ranked=rScore(needs).slice(0,8);
- const opts=['Basic','Additional','Special','Unique'].map(t=>`<optgroup label="${t}">${DATA.sets.filter(s=>s.tier===t&&!act.includes(s.label)).map(s=>`<option value="${esc(s.label)}">${esc(s.label.replace(/^(Basic|Additional): /,''))}</option>`).join('')}</optgroup>`).join('');
- const chips=act.map(l=>{const s=setByLabel[l],d=rSetDone(l);return `<span class="rchip ${d?'done':''}">${esc(l)} <small>${s.reward}</small>${d?`<button class="go" data-rturn="${esc(l)}">Turn in</button>`:''}<button data-rdel="${esc(l)}" aria-label="Remove">✕</button></span>`}).join('');
- const top=`<div class="rbox"><h2>On your Collection Table</h2><div class="sub">Pick the collection your table rolled. Add more if you run more than one table.</div>
-  <div class="rchips">${chips||'<span class="sub">Nothing picked yet.</span>'}<select id="raddSel"><option value="">+ Add collection…</option>${opts}</select></div>
-  <label class="rtog"><input type="checkbox" id="rclerk" ${RD.clerk?'checked':''}> Also rank items a city clerk sells</label></div>`;
- const miss=needs.filter(x=>x.left>0),lo=miss.filter(x=>x.buy==null);
- let go;if(!act.length)go='';else if(!miss.length)go=`<div class="rbox"><h2>Everything is in storage</h2><div class="sub">Turn in the collection at your table, then pick the one it rolls next.</div></div>`;
- else if(!ranked.length)go=`<div class="rbox"><h2>Nothing to loot</h2><div class="sub">${RD.clerk?'No known drop spot for what is left.':'What is left can be bought from a city clerk. Tick the box above to rank those too.'}</div></div>`;
- else{const BA=rBestArea(rScore(needs)),miss2=new Set(rScore(needs).flatMap(b=>b.its.filter(t=>!t.g).map(t=>t.x.k))).size;const A=BA[0];
- go=(A?`<div class="rbox rarea"><div class="rsg" style="margin-top:0">Best area this raid</div><div class="rhead"><h3>📍 ${esc(A.z.a)}</h3><span class="odds">${A.n} of ${miss2} items you can loot</span></div><div class="sub">Hit ${A.stores.length>1?A.stores.slice(0,-1).map(esc).join(', ')+' and '+esc(A.stores[A.stores.length-1]):esc(A.stores[0])+' (twice if it resets)'}. ${esc(A.z.note)}.${BA[1]?` Next best: ${esc(BA[1].z.a)} (${BA[1].n} item${BA[1].n===1?'':'s'})${R_NEAR[A.z.a].includes(BA[1].z.a)?', right next door':''}.`:''}</div></div>`:'')+`<div class="rsg">Go here next · ${lo.length} loot-only item${lo.length===1?'':'s'} missing</div>`+ranked.map((b,k)=>{const twice=k===0&&b.solid>=2;
-  return `<div class="rbox rpoi ${k===0?'rtop':''}" style="--pc:${pc(b.P)}"><div class="rhead"><span class="rk">#${k+1}</span><h3>${esc(b.P)}</h3>${twice?'<span class="rtag">Hit it twice</span>':''}<span class="rwhere">${rAreasOf(b.P).map(esc).join(' · ')||'Street trash cans, all over'}</span><span class="odds">${b.its.length} missing item${b.its.length===1?'':'s'} here · best odds 1 in ${Math.max(1,Math.round(1/b.its[0].w))}</span></div>`+
-  b.its.map(t=>{const x=t.x;return `<div class="rit ${t.g?'guess':''}"><img src="${x.p.img||x.i.img}" alt="" data-lk="${esc(x.i.id)}"><div style="min-width:0"><div class="nm" style="color:var(--r-${x.p.r||x.i.r},var(--ink))">${esc(x.name)}${x.buy==null?'<span class="rbad lo">LOOT ONLY</span>':`<span class="rbad ck">Clerk ${fmt(x.buy)}</span>`}</div><div class="how">${esc(t.how)} · need ${x.left}</div></div><button data-radd="${esc(x.k)}" title="Found one: add to storage">+1</button></div>`}).join('')+`</div>`}).join('')+
-  `<div class="sub" style="margin:4px 2px 14px">Stores with more of what you still need, at better odds, rank higher. Each store spot rolls one loot table, so an item is 1 in the table's size. Fixed spots count as ${R_SPOT*100}% and guesses as ${R_GUESS*100}%, since no site publishes them. Clerk items count half. Areas come from the robrun.info map.</div>`}
- const stock=act.length?`<div class="rbox rstock"><h2>In storage</h2><div class="sub">Tap + when you stash one. Counts are shared across collections.</div>`+act.map(l=>{const s=setByLabel[l];return `<div class="rsg">${esc(l)}</div>`+s.parts.map(p=>{const k=rk(p.name),h=RD.stock[k]||0,ok=h>=p.qty,i=RBYN[k];
-  return `<div class="rit ${ok?'ok':''}"><img src="${p.img}" alt=""${i?` data-lk="${esc(i.id)}"`:''}><div style="min-width:0"><div class="nm">${esc(p.name)}${p.buy==null?'':`<span class="rbad ck">Clerk ${fmt(p.buy)}</span>`}</div><div class="how">${(p.poi||[]).filter(x=>x!==ANY).map(esc).join(', ')||'—'}</div></div><div class="rqty"><button data-rsub="${esc(k)}" aria-label="Remove one">−</button><b>${h}/${p.qty}</b><button data-radd="${esc(k)}" aria-label="Add one">+</button></div></div>`}).join('')}).join('')+`</div>`:'';
- $('#raid').innerHTML=top+go+stock}
-$('#raid').addEventListener('click',e=>{const t=e.target;const a=t.closest('[data-radd]'),sb=t.closest('[data-rsub]'),d=t.closest('[data-rdel]'),tu=t.closest('[data-rturn]');
- if(a){const k=a.dataset.radd;RD.stock[k]=(RD.stock[k]||0)+1}else if(sb){const k=sb.dataset.rsub;RD.stock[k]=Math.max(0,(RD.stock[k]||0)-1);if(!RD.stock[k])delete RD.stock[k]}
- else if(d){RD.sets=RD.sets.filter(l=>l!==d.dataset.rdel)}
- else if(tu){const l=tu.dataset.rturn,s=setByLabel[l];if(s){s.parts.forEach(p=>{const k=rk(p.name);RD.stock[k]=Math.max(0,(RD.stock[k]||0)-p.qty);if(!RD.stock[k])delete RD.stock[k]})}RD.sets=RD.sets.filter(x=>x!==l)}
- else return;saveCl();renderRaid()});
-$('#raid').addEventListener('change',e=>{if(e.target.id==='raddSel'&&e.target.value){if(!RD.sets.includes(e.target.value))RD.sets.push(e.target.value);saveCl();renderRaid()}else if(e.target.id==='rclerk'){RD.clerk=e.target.checked;saveCl();renderRaid()}});
-
 // ---------- City Sellers tab (2026-12-02): everything the 8 city dealers sell, image + dealer price ----------
 let slSort=store.get('rr_slsort','list'),slSets=store.get('rr_slsets',false);
 function renderSellers(){const q=$('#q').value.trim().toLowerCase();const S=DATA.sellers||[];const ef=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -913,7 +861,7 @@ function renderTools(){const v=$('#toolsView');if(!TOOLS.some(x=>x[0]===curTool)
  const body=t[3].endsWith('.png')?`<div class="tmap"><img src="${t[3]}" alt="${t[2]}"></div>`:`<iframe class="tframe" data-tool="${t[0]}" src="${t[3]}" title="${t[2]}"></iframe>`;
  v.innerHTML=bar+body}
 document.addEventListener('click',e=>{const b=e.target.closest('#toolsView [data-tool]');if(!b||b.tagName==='IFRAME')return;curTool=b.dataset.tool;store.set('rr_tool',curTool);renderTools()});
-function render(){if(curTab==='t'){$('#poibar').style.display='none';return renderTools()}if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='r'){$('#poibar').style.display='none';return renderRaid()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+function render(){if(curTab==='t'){$('#poibar').style.display='none';return renderTools()}if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
  const ty=e.target.closest('button[data-stype]');if(ty){setType=ty.dataset.stype;store.set('rr_settype',setType);return renderSets()}
  const gb=e.target.closest('button[data-sgrp]');if(gb){setGrp=gb.dataset.sgrp;store.set('rr_setgrp',setGrp);return renderSets()}
@@ -931,8 +879,8 @@ const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.datas
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
 
-let curTab='w';const TABS=['c','w','s','r','b','n'].concat(HAS_TOOLS?['t']:[]);const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tRaid').setAttribute('aria-pressed',t==='r');$('#raid').hidden=t!=='r';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#tTools').setAttribute('aria-pressed',t==='t');$('#toolsView').hidden=t!=='t';$('#legend').hidden=t==='t'||t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
-$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tRaid').onclick=()=>tab('r');$('#tSell').onclick=()=>tab('b');$('#tTools').onclick=()=>tab('t');
+let curTab='w';const TABS=['c','w','s','b','n'].concat(HAS_TOOLS?['t']:[]);const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#tTools').setAttribute('aria-pressed',t==='t');$('#toolsView').hidden=t!=='t';$('#legend').hidden=t==='t'||t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
+$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tSell').onclick=()=>tab('b');$('#tTools').onclick=()=>tab('t');
 document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const inQ=document.activeElement===$('#q');
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;
