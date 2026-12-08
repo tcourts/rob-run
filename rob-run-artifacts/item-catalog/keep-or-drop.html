@@ -397,15 +397,64 @@ body.lkpage #notes{display:none!important}
  :root{--toph:0px}
  body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
  .top{position:fixed;top:auto;bottom:0;left:0;right:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--line);z-index:20}
- .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+ .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
  .tabs button{padding:5px 1px;font-size:10px}
 }
 #toolsView .tframe{display:block;width:100%;height:calc(100vh - 80px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:#fff}
 #toolsView .tmap{overflow:auto;border:1px solid var(--line);border-radius:12px}#toolsView .tmap img{display:block;max-width:100%}
+
+/* Haul tab + Wall stash marks (2026-12-08) */
+.stsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.stsec h3{margin:0;font-size:15px}
+.sech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.sech #hq{flex:0 1 220px;font:inherit;font-size:13px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sech .clbtn.main,.stsec .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.sech .clbtn[disabled]{opacity:.45;cursor:not-allowed}.sech .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
+.hband{font-size:12px;font-weight:700;color:var(--rc);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.5}
+.himg{position:relative;display:block;width:100%;height:58px;padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer}.himg:active{transform:scale(.95)}
+.himg img{width:100%;height:100%;object-fit:contain}.himg .hd{position:absolute;top:2px;right:3px;font-size:12px;font-weight:800;background:var(--keep);color:#06210f;border-radius:7px;padding:0 5px}
+.hnm{font-size:11px;line-height:1.15;margin:3px 0;height:2.3em;overflow:hidden}.hct{display:flex;gap:2px;justify-content:center}.hct input{width:40px;text-align:center;font-size:13px}.hct .clbtn{padding:0 7px}
+.hst{font-size:10px;color:var(--mute);margin-top:3px;display:flex;gap:4px;justify-content:center;align-items:center}
+.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.ctier{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;margin-top:4px;font-size:13px}.ctier span{color:var(--mute);font-size:11.5px}
+.crate{border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);display:flex;flex-direction:column;gap:4px}.crate.ready{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.crate.canbuy{border-color:var(--sell)}
+.cn{font-size:12px;font-weight:700}.cps{display:flex;gap:3px}.cp{position:relative;flex:1;min-width:0;border-radius:6px;background:var(--panel);padding:1px;text-align:center}.cp img{width:100%;height:26px;object-fit:contain}.cp i{display:block;font-style:normal;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.cp.buy{box-shadow:inset 0 0 0 1px var(--sell)}.cp.buy i{color:var(--sell)}.cp.miss{box-shadow:inset 0 0 0 1px #e5484d}.cp.miss i{color:#e5484d}.crate .clbtn{font-size:11.5px;padding:2px 6px}.crate.ready .clbtn{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}
+
+.tile.full{background:color-mix(in srgb,var(--panel) 85%,#e5484d);border:3px solid #e5484d}
+.tile.full img{opacity:.3;filter:grayscale(1)}.tile.full .cap,.tile.full .buy,.tile.full .lo{opacity:.5}.tile.full:hover img{opacity:.75;filter:none}
+.tile.tbl{box-shadow:0 0 0 3px #4d8dff,0 0 14px rgba(77,141,255,.55)}
+.tile .stc{position:absolute;bottom:24px;left:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.tile.full .stc{background:#e5484d}
+.tile.half .stc{bottom:20px;left:4px;font-size:10px;padding:0 5px}
+.poibar button.hf[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff}
+#stashView[hidden],body.lkpage #stashView{display:none!important}
+#stashView{padding-bottom:40px}#stashView .mute{color:var(--mute);font-size:13px;margin:4px 0}
+.sthead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.sthead h2{margin:4px 0}.sthead .tk{color:var(--keep)}.sthead .fl{color:#e5484d}
+.stsum{font-size:14px;color:var(--mute)}.stsum b{font-size:22px;color:var(--ink)}
+.stbar{flex-wrap:wrap;gap:6px;margin:10px 0}.stbar .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}.stbar .msg{font-size:13px;color:var(--keep);align-self:center}
+.stset{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.stset table{border-collapse:collapse;font-size:13px}.stset th,.stset td{padding:4px 10px;text-align:left}.stset th{color:var(--mute);font-weight:600}
+.stset input[type=number]{width:62px}.rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rc);margin-right:6px}.sttiers{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.sttable{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 16px}.sttable h3{margin:0 0 8px;font-size:15px}
+.sttbl{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.sttbl button{font:inherit;font-size:12px;padding:4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.sttbl button[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
+.stcard{border:1px solid var(--have);border-radius:10px;padding:8px 10px;margin:8px 0;max-width:560px}.sth{display:flex;gap:10px;align-items:center;margin-bottom:4px}.sth span{color:var(--mute);font-size:12px}.sth .clbtn{margin-left:auto;padding:0 8px}
+.stp{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;align-items:center;font-size:13px;padding:2px 0}.stp img{width:34px;height:34px;object-fit:contain}.stp b{font-variant-numeric:tabular-nums}.stp.miss b{color:#e5484d}
+.stp em{grid-column:2/4;font-style:normal;font-size:11.5px;color:var(--sell)}.stp em.ro{color:#e5484d}.stcard .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.stcard .clbtn[disabled]{opacity:.45;cursor:not-allowed}
+.sttier{font-size:15px;margin:18px 0 8px}.sttier span{color:var(--mute);font-weight:500;font-size:12px;margin-left:6px}
+.stsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.stset1{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.stset1.on{border-color:var(--have)}.stset1>b{display:block;font-size:13px;margin-bottom:4px}
+.stit{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;gap:0 8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.stit .stimg{grid-row:1/3;position:relative;width:44px;height:44px;padding:2px;border-radius:9px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 25%,var(--panel));cursor:default}
+.stit .stimg img{width:100%;height:100%;object-fit:contain}.stit .stimg .q{position:absolute;top:-6px;right:-6px;font-size:9.5px;font-weight:800;background:#000;color:#fff;border-radius:6px;padding:0 4px}
+.haul .stit .stimg{cursor:pointer;box-shadow:0 0 0 2px var(--have)}.haul .stit .stimg:active{transform:scale(.94)}
+.stnm{font-size:12.5px;line-height:1.2;min-width:0}.stnm span{display:block;font-size:10.5px;color:var(--mute)}.stnm .lo{font-style:normal;font-weight:800;color:#f2c14e}
+.stct{display:flex;align-items:center;gap:3px}.stct input{width:44px;text-align:center;font-variant-numeric:tabular-nums}.stct .clbtn{padding:1px 8px}
+.stst{grid-column:2/4;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.stst small{color:var(--mute);font-size:10.5px}
+.stpill{font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:0 5px}.stpill.take{background:var(--keep);color:#06210f}.stpill.full{background:#e5484d;color:#fff}.stpill.any{background:var(--line);color:var(--mute)}
+.stit.full .stimg{opacity:.45;border-color:#e5484d}.stit.tbl .stimg{box-shadow:0 0 0 3px #4d8dff}
+.stov{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--mute)}.stov input{width:44px;font-size:11px}
 </style></head><body>
 <div class="top">
 <input id="q" type="search" autocomplete="off" hidden><!-- search bar removed 2026-12-02 (Tim: more page space); kept hidden because filters read its empty value -->
-<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button><button id="tTools" aria-pressed="false" hidden><i>🧰</i>Tools</button></nav>
+<nav class="tabs" aria-label="Pages"><button id="tCheck" aria-pressed="false"><i>✅</i>Checklist</button><button id="tWall" aria-pressed="true"><i>🧱</i>Wall</button><button id="tStash" aria-pressed="false"><i>🎒</i>Haul</button><button id="tItems" aria-pressed="false" hidden>Items</button><button id="tSets" aria-pressed="false"><i>📚</i>Sets</button><button id="tSell" aria-pressed="false"><i>🏪</i>City Sellers</button><button id="tNotes" aria-pressed="false"><i>📝</i>Notes</button><button id="tTools" aria-pressed="false" hidden><i>🧰</i>Tools</button></nav>
 
 </div>
 <div class="poibar" id="poibar"></div>
@@ -418,6 +467,7 @@ body.lkpage #notes{display:none!important}
 <div id="notes" hidden></div>
 
 <div id="sellersView" hidden></div>
+<div id="stashView" hidden></div>
 <div id="toolsView" hidden></div>
 </main>
 <script>
@@ -495,28 +545,28 @@ const onWall=i=>(poi?(i.poi.includes(poi)||(i.lkp||[]).includes(poi)):(!i.poi.le
 function renderPoiBar(){
 $('#poibar').innerHTML=`<button data-p="" aria-pressed="${!poi}">All</button>`+POIS.map(p=>{const its=DATA.items.filter(i=>i.poi.includes(p));const k=its.filter(i=>i.sets.length).length;if(!k)return '';return `<button style="border-color:${pc(p)}" class="${p===ANY?'any':''}" data-p="${p}" aria-pressed="${poi===p}">${p}<span class="cnt">${k}</span></button>`}).join('')+(curTab!=='w'?'':`<button class="safesw" data-safe="1" aria-pressed="${safes}" title="Safes, cabinets and drawers are in almost every building. On: the store you pick also shows the set items its safes can drop."><span class="sw"></span>🔒 Safe &amp; cabinet loot<span class="cnt">${DATA.items.filter(i=>i.sets.length&&i.poi.includes(ANY)).length}</span></button><span id="hbslot"></span>${TSZ()}`);
 document.documentElement.style.setProperty('--toph','0px')} // page buttons now live in a side rail / bottom bar, so nothing sits above the sticky bars
-$('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const hb=e.target.closest('button[data-hb]');if(hb){hideBuy=!hideBuy;store.set('rr_hidebuy',hideBuy);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
+$('#poibar').addEventListener('click',e=>{const rb=e.target.closest('button[data-r]');if(rb){rar=rb.dataset.r;store.set('rr_rar',rar);return render()}const rs=e.target.closest('button[data-rs]');if(rs){rsort=!rsort;store.set('rr_rsort',rsort);return render()}const sw=e.target.closest('button[data-safe]');if(sw){safes=!safes;store.set('rr_safes',safes);return render()}const hb=e.target.closest('button[data-hb]');if(hb){hideBuy=!hideBuy;store.set('rr_hidebuy',hideBuy);return render()}const hf=e.target.closest('button[data-hf]');if(hf){hideFull=!hideFull;store.set('rr_hidefull',hideFull);return render()}const b=e.target.closest('button[data-p]');if(!b)return;poi=b.dataset.p;store.set('rr_poi',poi);render()});
 const CNAME={'Trash cans':'Collectibles (art & antiques)','Jewelry (display cases)':'Jewelry display cases'};
 const DRAW='Drawers, cabinets, safes',FIXED='Fixed spots';
-let cont='',hideHave=false,lastPoi=null,hideBuy=store.get('rr_hidebuy',false);
+let cont='',hideHave=false,lastPoi=null,hideBuy=store.get('rr_hidebuy',false),hideFull=store.get('rr_hidefull',false);
 const GUESS='Probably here (unconfirmed)',MINE='Your sightings';
 function groupsOf(i){if(!poi||poi===ANY)return[];if(!i.poi.includes(poi)&&(i.lkp||[]).includes(poi))return[GUESS];if((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi))return[MINE];if(i.poi.includes(ANY)&&!i.poi.includes(poi))return[DRAW];const g=i.t.filter(t=>(DATA.tables[t]||[]).includes(poi)).map(t=>CNAME[t]||t);return g.length?g:[FIXED]}
 let tileSz=+store.get('rr_tile',150)||150;const setTile=v=>{tileSz=Math.max(90,Math.min(280,+v||150));$('#wall').style.setProperty('--tile',tileSz+'px')};
 const TSZ=()=>`<label class="tsz" title="Tile size (double-click to reset)">Tile size <input type="range" id="tsz" min="90" max="280" step="5" value="${tileSz}"></label>`;
 $('#poibar').addEventListener('input',e=>{if(e.target.id==='tsz'){setTile(e.target.value);store.set('rr_tile',tileSz)}});
 $('#poibar').addEventListener('dblclick',e=>{if(e.target.id==='tsz'){e.target.value=150;setTile(150);store.set('rr_tile',150)}});
-function renderWall(){setTile(tileSz);const q=$('#q').value.trim().toLowerCase();
+function renderWall(){stashInit();setTile(tileSz);const fl=i=>stState(i.n)==='full'?1:0;const q=$('#q').value.trim().toLowerCase();
 if(lastPoi!==poi){cont='';lastPoi=poi}
 const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};const lo=i=>i.r==='Uncommon'||i.r==='Common';
-let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!(i.b&&i.r==='Uncommon')))));
+let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!(i.b&&i.r==='Uncommon'))&&(!hideFull||!fl(i)))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
-const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}<div class="cap">${i.n}</div></div>`};
-const srt=(a,b)=>(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
-const RS=(a,b)=>RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
+const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));const st=stState(i.n),sc=stCnt(i.n),SL=stLim(i.n);return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}${st==='full'?' full':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}${st?`<span class="stc" title="In storage: ${sc}. ${st==='full'?'Full: leave it until you are down to '+SL.resume:'Take it: stop at '+SL.stop}">${sc}/${SL.stop}</span>`:''}<div class="cap">${i.n}</div></div>`};
+const srt=(a,b)=>fl(a)-fl(b)||(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
+const RS=(a,b)=>fl(a)-fl(b)||RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
 const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],['Electronics','💻',/^(laptop|phone|headphones|console|electronics_box|car_device)/],['Alcohol & smokes','🍾',/^(alcohol|cigar|lighter)/],['Weapon care','🔫',/^(gun_grease|gunpowder|weapon|blade)/],['Medical','💊',/^(vial|pharma|condoms|perfume)/],['Car','🚗',/^car_/],['Camping & gear','⛺',/^(equip|burner)/],['Collectibles','🃏',/^(comics|journal|poker|baseball|toy|antique)/]];
-const kOrd='color';const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>hk(a)-hk(b)||b.p-a.p;
+const kOrd='color';const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>fl(a)-fl(b)||hk(a)-hk(b)||b.p-a.p;
 const kindOf=i=>{const f=(i.f||i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
 const kindShelves=arr=>{const g={};arr.forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));return `<div class="kinds">${Object.keys(g).sort((a,b)=>a-b).map(k=>{const K=KINDS[k]||['Other','📦'];const t=g[k].sort(kOrd==='color'?HS:RS);return `<div class="kgrp"><b>${K[1]} ${K[0]}<i>${t.length}</i></b><div class="ktiles">${t.map(tile).join('')}</div></div>`}).join('')}</div>`};
 // city-buyable shelf is for the cheap Uncommon/Common clerk items; a buyable Epic+ item (e.g. HUBRID Laptop) stays in its rarity band with its 🛒 price
@@ -531,7 +581,7 @@ if(cm.length)top+=band('Common','Common',cm.length,cm.map(tile).join(''));
 if(cb.length)top+=band('Uncommon','Buyable in the city',cb.length,'',cb);
 h=top+h;
 return h};
-const nb=L.filter(i=>i.b&&i.r==='Uncommon').length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide green (Uncommon) set items you can also buy from a city clerk. Rarer buyable items like the HUBRID Laptop stay.">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`;
+const nb=L.filter(i=>i.b&&i.r==='Uncommon').length,nf=DATA.items.filter(i=>i.sets.length&&fl(i)).length;const hh=`<button class="hb" data-hb="1" aria-pressed="${hideBuy}" title="Hide green (Uncommon) set items you can also buy from a city clerk. Rarer buyable items like the HUBRID Laptop stay.">${hideBuy?'Showing loot-only items':'Hide clerk-buyable items'}${!hideBuy&&nb?`<span class="cnt">${nb}</span>`:''}</button>`+`<button class="hb hf" data-hf="1" aria-pressed="${hideFull}" title="Hide items your Haul page says you already have enough of">${hideFull?'Showing items to take':'Hide full items'}${!hideFull&&nf?`<span class="cnt">${nf}</span>`:''}</button>`;
 const grouped=poi&&poi!==ANY&&!q;
 if(!grouped){L.sort(srt);$('#hbslot')&&($('#hbslot').innerHTML=hh);$('#wall').innerHTML=(L.length?shelves(L):'<div class="empty">Nothing to keep here. Sell it all.</div>');return}
 const G={};DATA.items.filter(i=>i.sets.length&&onWall(i)).forEach(i=>groupsOf(i).forEach(g=>G[g]=G[g]||[]));L.forEach(i=>groupsOf(i).forEach(g=>G[g].push(i)));
@@ -861,7 +911,92 @@ function renderTools(){const v=$('#toolsView');if(!TOOLS.some(x=>x[0]===curTool)
  const body=t[3].endsWith('.png')?`<div class="tmap"><img src="${t[3]}" alt="${t[2]}"></div>`:`<iframe class="tframe" data-tool="${t[0]}" src="${t[3]}" title="${t[2]}"></iframe>`;
  v.innerHTML=bar+body}
 document.addEventListener('click',e=>{const b=e.target.closest('#toolsView [data-tool]');if(!b||b.tagName==='IFRAME')return;curTool=b.dataset.tool;store.set('rr_tool',curTool);renderTools()});
-function render(){if(curTab==='t'){$('#poibar').style.display='none';return renderTools()}if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
+// ---------- Stash (2026-12-08): storage counts + take/stop thresholds; the Wall dims items you already have enough of ----------
+// cl.stash rides in Backup: n = {item name lower: count in storage}, off = {name: true} once it hit "stop" (stays off until it falls to "resume"),
+// ov = per-item {stop,resume}, cfg[rarity] = {on,stop,resume}, haul = {name: count} typed this raid (not yet in storage), hist = undo snapshots, tiers = lists shown
+const SR=['Common','Uncommon','Epic','Legendary','Exotic'];
+const STASH_CFG=()=>({Common:{on:true,stop:50,resume:20},Uncommon:{on:true,stop:10,resume:3},Epic:{on:false,stop:10,resume:3},Legendary:{on:false,stop:10,resume:3},Exotic:{on:false,stop:10,resume:3}});
+function stashInit(){let s=cl.stash;if(!s||typeof s!=='object')s=cl.stash={};
+ if(!s.n||typeof s.n!=='object'){s.n={};const old=cl.raid&&cl.raid.stock;if(old&&typeof old==='object')for(const[k,v]of Object.entries(old))if(+v>0)s.n[k]=+v}/* seed from the old Raid tab's counts */
+ if(!s.off)s.off={};if(!s.ov)s.ov={};if(!s.cfg)s.cfg=STASH_CFG();SR.forEach(r=>{if(!s.cfg[r])s.cfg[r]=STASH_CFG()[r]});
+ if(!s.tiers)s.tiers={Basic:true,Additional:true,Special:true,Unique:true};if(!Array.isArray(s.hist))s.hist=[];if(!s.haul)s.haul={};
+ for(const k of Object.keys(s.n))stSync(k)}
+const SITEM=Object.fromEntries(DATA.items.filter(i=>i.sets.length).map(i=>[i.n.toLowerCase(),i]));
+const sk=n=>String(n).toLowerCase();
+const stCnt=n=>(cl.stash.n[sk(n)]||0);
+function stLim(n){const k=sk(n),i=SITEM[k],c=cl.stash.cfg[(i&&i.r)||'Uncommon']||STASH_CFG().Uncommon,o=cl.stash.ov[k]||{};return{on:c.on,stop:o.stop??c.stop,resume:o.resume??c.resume}}
+function stSync(n){const k=sk(n),L=stLim(k),c=stCnt(k);if(c>=L.stop)cl.stash.off[k]=true;else if(c<=L.resume||!cl.stash.off[k])delete cl.stash.off[k]}
+// 'take' | 'full' | null (rarity not tracked)
+function stState(n){const L=stLim(n);if(!L.on)return null;return cl.stash.off[sk(n)]?'full':'take'}
+function stSet(n,v){const k=sk(n);v=Math.max(0,Math.round(+v||0));if(v)cl.stash.n[k]=v;else delete cl.stash.n[k];stSync(k);saveCl()}
+let stSettings=false,stEdit=false,stMsg='',stQ='';
+const stSnap=label=>{const S=cl.stash;S.hist=[...(S.hist||[]).slice(-9),{label,n:{...S.n},off:{...S.off}}]};
+function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x=>x>=1000?'$'+(x/1000).toFixed(x>=10000?0:1)+'k':'$'+x;
+ if(!S.haul||typeof S.haul!=='object')S.haul={};
+ const tiers=['Basic','Additional','Special','Unique'];const sets=DATA.sets.filter(s=>S.tiers[s.tier]);
+ const all=Object.values(SITEM).filter(i=>i.sets.some(l=>setByLabel[l]&&S.tiers[setByLabel[l].tier]));
+ const nTake=all.filter(i=>stState(i.n)==='take').length,nFull=all.filter(i=>stState(i.n)==='full').length;
+ const pill=k=>{const st=stState(k);return st==='full'?'<span class="stpill full">FULL</span>':st==='take'?'<span class="stpill take">TAKE</span>':''};
+ // 1) This raid's haul: type or tap how many of each item you brought home
+ const RO={Uncommon:0,Common:1,Epic:2,Legendary:3,Exotic:4};const q=stQ.trim().toLowerCase();
+ const hl=all.filter(i=>!q||i.n.toLowerCase().includes(q)).sort((a,b)=>RO[a.r]-RO[b.r]||a.n.localeCompare(b.n));
+ const hn=Object.values(S.haul).reduce((a,b)=>a+b,0),hk=Object.keys(S.haul).length;
+ const bands=[...new Set(hl.map(i=>i.r))].map(r=>`<div class="hband" style="--rc:var(--r-${r})">${r==='Uncommon'?'Green (Uncommon)':r==='Common'?'Filler (Common)':r}</div><div class="hgrid">${hl.filter(i=>i.r===r).map(i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);
+  return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Tap to add 1"><img src="${i.img}" alt="">${d?`<span class="hd">+${d}</span>`:''}</button><div class="hnm">${esc(i.n)}</div>
+   <div class="hct"><button class="clbtn" data-hsub="${esc(k)}" aria-label="One less">−</button><input type="number" min="0" inputmode="numeric" value="${d||''}" placeholder="0" data-hval="${esc(k)}" aria-label="${esc(i.n)} this raid"><button class="clbtn" data-hadd="${esc(k)}" aria-label="One more">+</button></div>
+   <div class="hst">${c} stored ${pill(k)}</div></div>`}).join('')}</div>`).join('');
+ // 2) Log a crate: every collection on one screen
+ const crates=tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
+  return `<div class="ctier"><b>${t}</b><span>${ss[0].reward}</span></div>`+ss.map(s=>{let ok=true,buy=0;
+   const parts=s.parts.map(p=>{const c=stCnt(p.name),miss=Math.max(0,p.qty-c);if(miss){if(p.buy)buy+=p.buy*miss;else ok=false}
+    return `<span class="cp${miss?(p.buy?' buy':' miss'):''}" title="${esc(p.name)}: ${c} stored, needs ${p.qty}${miss&&p.buy?' (buy for '+kf(p.buy*miss)+')':''}"><img src="${p.img}" alt=""><i>${p.qty>1?c+'/'+p.qty:c}</i></span>`}).join('');
+   return `<div class="crate${ok?(buy?' canbuy':' ready'):''}"><div class="cn">${esc(s.label.replace(t+': ','').replace(t+' ',''))}</div><div class="cps">${parts}</div><button class="clbtn" data-stmade="${esc(s.label)}" title="${ok?(buy?'Ready after buying '+kf(buy)+' from clerks':'You have everything'):'Missing raid-only pieces (logs anyway if you built it)'}">${buy&&ok?'Made · buy '+kf(buy):'Made crate'}</button></div>`}).join('')}).join('');
+ // 3) Storage counts + limits (only for fixing things)
+ const cfgRows=SR.map(r=>{const c=S.cfg[r];return `<tr><td><span class="rdot" style="--rc:var(--r-${r})"></span>${r}</td><td><input type="checkbox" data-scfg="${r}:on"${c.on?' checked':''}></td><td><input type="number" min="1" data-scfg="${r}:stop" value="${c.stop}"></td><td><input type="number" min="0" data-scfg="${r}:resume" value="${c.resume}"></td></tr>`}).join('');
+ const settings=stSettings?`<div class="stset"><table><tr><th>Rarity</th><th>Track</th><th>Stop taking at</th><th>Take again at</th></tr>${cfgRows}</table>
+  <p class="mute">An untracked rarity is always worth taking and gets no count badge on the Wall. One item's own limits: open Fix storage counts while this panel is open.</p>
+  <div class="sttiers">Show lists: ${tiers.map(t=>`<label><input type="checkbox" data-stier="${t}"${S.tiers[t]?' checked':''}> ${t}</label>`).join('')}</div>
+  <div class="btnrow"><button class="clbtn" data-stzero="1">Set all counts to 0</button></div></div>`:'';
+ const row=p=>{const i=SITEM[sk(p.name)];const k=sk(p.name),c=stCnt(k),st=stState(k),L=stLim(k),o=S.ov[k];
+  const lim=st?`<small>${st==='full'?'take again at '+L.resume:'stop at '+L.stop}</small>`:'<small>always take</small>';
+  const ovIn=stSettings&&i?`<span class="stov"><input type="number" min="1" placeholder="${S.cfg[i.r].stop}" value="${o&&o.stop!=null?o.stop:''}" data-sov="${esc(k)}:stop" title="Stop taking at (this item)">/<input type="number" min="0" placeholder="${S.cfg[i.r].resume}" value="${o&&o.resume!=null?o.resume:''}" data-sov="${esc(k)}:resume" title="Take again at (this item)"></span>`:'';
+  return `<div class="stit ${st||''}" style="--rc:var(--r-${i?i.r:'Uncommon'})"><span class="stimg"><img src="${p.img}" alt="">${p.qty>1?`<span class="q">x${p.qty}</span>`:''}</span>
+   <div class="stnm">${esc(p.name)}<span>${p.buy?'🛒 '+kf(p.buy):'<i class="lo">LOOT ONLY</i>'}</span></div>
+   <div class="stct"><button class="clbtn" data-sdec="${esc(k)}" aria-label="One less">−</button><input type="number" min="0" inputmode="numeric" value="${c}" data-sval="${esc(k)}" aria-label="${esc(p.name)} stored"><button class="clbtn" data-sinc="${esc(k)}" aria-label="One more">+</button></div>
+   <div class="stst">${pill(k)}${lim}${ovIn}</div></div>`};
+ const editor=stEdit?tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
+  return `<h3 class="sttier">${t}</h3><div class="stsets">${ss.map(s=>`<div class="stset1"><b>${esc(s.label.replace(t+': ','').replace(t+' ',''))}</b>${s.parts.map(row).join('')}</div>`).join('')}</div>`}).join(''):'';
+ const lastH=(S.hist||[])[(S.hist||[]).length-1];
+ v.innerHTML=`<div class="sthead"><div><h2>🎒 Haul</h2><p class="mute">Back at base: enter what you brought home, then press Add to storage. Log each crate you build. Items marked <b class="tk">TAKE</b> are on the Wall's take list; <b class="fl">FULL</b> ones show dimmed with a red outline there.</p></div>
+  <div class="stsum"><b>${nTake}</b> to take · <b>${nFull}</b> full</div></div>
+  ${stMsg||lastH?`<div class="btnrow stbar">${stMsg?`<span class="msg">${esc(stMsg)}</span>`:''}${lastH?`<button class="clbtn" data-sundo="1">Undo: ${esc(lastH.label)}</button>`:''}</div>`:''}
+  <section class="stsec"><div class="sech"><h3>This raid's haul</h3><input type="search" id="hq" placeholder="Find an item" value="${esc(stQ)}" autocomplete="off"><button class="clbtn main" data-hcommit="1"${hn?'':' disabled'}>Add to storage${hn?` (${hn} item${hn>1?'s':''}, ${hk} kind${hk>1?'s':''})`:''}</button>${hn?'<button class="clbtn" data-hclear="1">Clear</button>':''}</div>
+   <p class="mute">Tap a picture to add 1, or type a number. Nothing changes in storage until you press Add to storage.</p>${bands||'<p class="mute">No item matches.</p>'}</section>
+  <section class="stsec"><div class="sech"><h3>Log a crate</h3><span class="mute">Green = you have every piece · yellow = ready after buying from a clerk · red piece = raid-only piece missing</span></div><div class="crates">${crates}</div></section>
+  <section class="stsec"><div class="sech"><h3>Storage</h3><button class="clbtn" data-sedit="1" aria-pressed="${stEdit}">Fix storage counts</button><button class="clbtn" data-sset="1" aria-pressed="${stSettings}">⚙ Limits</button></div>${settings}${editor}</section>`;
+ stMsg='';if(document.activeElement&&document.activeElement.id!=='hq'){}}
+$('#stashView').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const S=cl.stash,d=t.dataset;
+ if(d.sset){stSettings=!stSettings;return renderStash()}
+ if(d.sedit){stEdit=!stEdit;return renderStash()}
+ if(d.hadd){S.haul[d.hadd]=(S.haul[d.hadd]||0)+1;saveCl();return renderStash()}
+ if(d.hsub){const n=(S.haul[d.hsub]||0)-1;if(n>0)S.haul[d.hsub]=n;else delete S.haul[d.hsub];saveCl();return renderStash()}
+ if(d.hclear){S.haul={};saveCl();return renderStash()}
+ if(d.hcommit){const ks=Object.keys(S.haul);if(!ks.length)return;const n=Object.values(S.haul).reduce((a,b)=>a+b,0);stSnap(`haul of ${n}`);ks.forEach(k=>stSet(k,stCnt(k)+S.haul[k]));S.haul={};saveCl();stMsg=`Added ${n} item${n>1?'s':''} to storage.`;return renderStash()}
+ if(d.stmade){const s=setByLabel[d.stmade];if(!s)return;stSnap(d.stmade+' crate');const bought=[];s.parts.forEach(p=>{const c=stCnt(p.name);if(c<p.qty)bought.push(p.name);stSet(p.name,c-p.qty)});
+  saveCl();stMsg=`Crate logged: ${d.stmade}.${bought.length?' Not enough in storage (bought?): '+bought.join(', ')+'.':''}`;return renderStash()}
+ if(d.sinc){stSet(d.sinc,stCnt(d.sinc)+1);return renderStash()}
+ if(d.sdec){stSet(d.sdec,stCnt(d.sdec)-1);return renderStash()}
+ if(d.sundo){const h=(S.hist||[]).pop();if(h){S.n=h.n;S.off=h.off;saveCl();stMsg='Undone: '+h.label+'.'}return renderStash()}
+ if(d.stzero){stSnap('reset to 0');S.n={};S.off={};saveCl();stMsg='All counts set to 0.';return renderStash()}});
+$('#stashView').addEventListener('input',e=>{if(e.target.id==='hq'){stQ=e.target.value;const pos=e.target.selectionStart;renderStash();const h=$('#hq');h.focus();h.setSelectionRange(pos,pos)}});
+$('#stashView').addEventListener('change',e=>{const t=e.target,d=t.dataset,S=cl.stash;
+ if(d.hval){const n=Math.max(0,Math.round(+t.value||0));if(n)S.haul[d.hval]=n;else delete S.haul[d.hval];saveCl();return renderStash()}
+ if(d.sval){stSet(d.sval,t.value);return renderStash()}
+ if(d.scfg){const[r,f]=d.scfg.split(':');S.cfg[r][f]=f==='on'?t.checked:Math.max(f==='stop'?1:0,+t.value||0);Object.keys(S.n).forEach(stSync);Object.keys(S.off).forEach(stSync);saveCl();return renderStash()}
+ if(d.sov){const[k,f]=d.sov.split(':');const o=S.ov[k]||{};if(t.value==='')delete o[f];else o[f]=Math.max(0,+t.value);if(Object.keys(o).length)S.ov[k]=o;else delete S.ov[k];stSync(k);saveCl();return renderStash()}
+ if(d.stier){S.tiers[d.stier]=t.checked;saveCl();return renderStash()}});
+stashInit();
+function render(){if(curTab==='x'){$('#poibar').style.display='none';return renderStash()}if(curTab==='t'){$('#poibar').style.display='none';return renderTools()}if(curTab==='b'){$('#poibar').style.display='none';return renderSellers()}if(curTab==='n'){$('#poibar').style.display='none';return renderNotes()}if(curTab==='c'){$('#poibar').style.display='none';return renderCheck()}if(curTab==='s'&&reorder){$('#poibar').style.display='none';return renderSets()}$('#poibar').style.display='';renderPoiBar();if($('#tWall').getAttribute('aria-pressed')==='true')return renderWall();$('#tSets').getAttribute('aria-pressed')==='true'?renderSets():renderItems()}
 $('#setsView').addEventListener('click',e=>{
  const ty=e.target.closest('button[data-stype]');if(ty){setType=ty.dataset.stype;store.set('rr_settype',setType);return renderSets()}
  const gb=e.target.closest('button[data-sgrp]');if(gb){setGrp=gb.dataset.sgrp;store.set('rr_setgrp',setGrp);return renderSets()}
@@ -879,8 +1014,8 @@ const b=e.target.closest('button[data-d]');if(b){const k=key(b.dataset.s,b.datas
 $('#sets').addEventListener('change',e=>{const c=e.target;if(c.dataset.s){const s=setByLabel[c.dataset.s];const p=s.parts.find(p=>p.name===c.dataset.n);have[key(c.dataset.s,c.dataset.n)]=c.checked?p.qty:0;store.set('rr_have',have);render()}});
 $('#q').addEventListener('input',render);
 
-let curTab='w';const TABS=['c','w','s','b','n'].concat(HAS_TOOLS?['t']:[]);const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#tTools').setAttribute('aria-pressed',t==='t');$('#toolsView').hidden=t!=='t';$('#legend').hidden=t==='t'||t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
-$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tSell').onclick=()=>tab('b');$('#tTools').onclick=()=>tab('t');
+let curTab='w';const TABS=['c','w','x','s','b','n'].concat(HAS_TOOLS?['t']:[]);const tab=t=>{if(!TABS.includes(t))t='w';/* a tab saved by an older version (e.g. 'k' Current kit) left every view hidden */curTab=t;store.set('rr_tab',t);$('#tCheck').setAttribute('aria-pressed',t==='c');$('#check').hidden=t!=='c';$('#tWall').setAttribute('aria-pressed',t==='w');$('#tItems').setAttribute('aria-pressed',t==='i');$('#tSets').setAttribute('aria-pressed',t==='s');$('#wall').hidden=t!=='w';$('#items').hidden=t!=='i';$('#setsView').hidden=t!=='s';$('#tNotes').setAttribute('aria-pressed',t==='n');$('#notes').hidden=t!=='n';$('#tSell').setAttribute('aria-pressed',t==='b');$('#sellersView').hidden=t!=='b';$('#tTools').setAttribute('aria-pressed',t==='t');$('#tStash').setAttribute('aria-pressed',t==='x');$('#stashView').hidden=t!=='x';$('#toolsView').hidden=t!=='t';$('#legend').hidden=t==='x'||t==='t'||t==='w'||t==='c'||t==='n'||t==='r'||t==='p'||t==='b';render()};
+$('#tCheck').onclick=()=>tab('c');$('#tWall').onclick=()=>tab('w');$('#tItems').onclick=()=>tab('i');$('#tSets').onclick=()=>tab('s');$('#tNotes').onclick=()=>tab('n');$('#tSell').onclick=()=>tab('b');$('#tTools').onclick=()=>tab('t');$('#tStash').onclick=()=>tab('x');
 document.addEventListener('keydown',e=>{const m=/^Digit(\d)$/.exec(e.code);const inQ=document.activeElement===$('#q');
 if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!inQ||!$('#q').value)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#check,#notes,.npick'))){const d=+m[1];e.preventDefault();
  if(e.shiftKey)return;
@@ -952,7 +1087,7 @@ function plans(i){const rows=[];(cl.sections||[]).forEach(s=>(s.items||[]).forEa
 function drawPage(i){const tm=i.t.map(t=>{const mates=ALL.filter(x=>x.t.includes(t)).sort((a,b)=>(b.p||0)-(a.p||0));return `<div class="lkp-box"><div class="lk-lab">Also in the ${esc(t)} table · ${mates.length} items</div><div class="lkp-mini">${mates.slice(0,16).map(x=>mini(x,x===i)).join('')}</div></div>`}).join('');
  const sb=i.sets.map(l=>{const s=setByLabel[l];if(!s)return '';return `<div class="lkp-box"><div class="lk-lab">${esc(l)} · ${s.reward}</div><div class="lkp-mini">${s.parts.map(p=>{const x=find(p.name)||{id:p.name,n:p.name,img:p.img,r:p.r};return mini(x,x===i).replace('</div>',p.qty>1?' ×'+p.qty+'</div>':'</div>')}).join('')}</div></div>`}).join('');
  page.style.setProperty('--rc',`var(--r-${i.r},var(--ink))`);
- page.innerHTML=`<div class="lkp-crumb"><button data-back="1">← Back to ${({w:'Wall',c:'Checklist',s:'Sets',n:'Notes'})[curTab]||'Wall'}</button></div>
+ page.innerHTML=`<div class="lkp-crumb"><button data-back="1">← Back to ${({w:'Wall',c:'Checklist',s:'Sets',n:'Notes',x:'Haul'})[curTab]||'Wall'}</button></div>
  <div class="lkp-hero"><img src="${i.img}" alt=""><div style="min-width:0"><h1>${esc(i.n)}</h1><div class="lkp-hm">${esc(meta(i))} · ${esc(i.c)}</div>${vchip(i,'lk-v')}<div class="lkp-big">${P4(i)}</div></div></div>
  <div class="lkp-grid"><div class="lkp-box"><div class="lk-lab">Where it's found</div>${where(i,1)}</div>${chain(i)}${plans(i)}${sb}${tm}</div>`}
 function openPage(id,fromPop){const i=find(id);if(!i)return;closePop();dd.hidden=true;$('#q').blur();drawPage(i);page.hidden=false;document.body.classList.add('lkpage');scrollTo(0,0);
