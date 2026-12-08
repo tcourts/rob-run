@@ -915,17 +915,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('#toolsView [data
 // cl.stash rides in Backup: n = {item name lower: count in storage}, off = {name: true} once it hit "stop" (stays off until it falls to "resume"),
 // ov = per-item {stop,resume}, cfg[rarity] = {on,stop,resume}, haul = {name: count} typed this raid (not yet in storage), hist = undo snapshots, tiers = lists shown
 const SR=['Common','Uncommon','Epic','Legendary','Exotic'];
-const STASH_CFG=()=>({Common:{on:true,stop:50,resume:20},Uncommon:{on:true,stop:10,resume:3},Epic:{on:false,stop:10,resume:3},Legendary:{on:false,stop:10,resume:3},Exotic:{on:false,stop:10,resume:3}});
+const STASH_CFG=()=>({Common:{on:true,stop:100,resume:30},Uncommon:{on:true,stop:10,resume:3},Epic:{on:false,stop:10,resume:3},Legendary:{on:false,stop:10,resume:3},Exotic:{on:false,stop:10,resume:3}});
 function stashInit(){let s=cl.stash;if(!s||typeof s!=='object')s=cl.stash={};
  if(!s.n||typeof s.n!=='object'){s.n={};const old=cl.raid&&cl.raid.stock;if(old&&typeof old==='object')for(const[k,v]of Object.entries(old))if(+v>0)s.n[k]=+v}/* seed from the old Raid tab's counts */
- if(!s.off)s.off={};if(!s.ov)s.ov={};if(!s.cfg)s.cfg=STASH_CFG();SR.forEach(r=>{if(!s.cfg[r])s.cfg[r]=STASH_CFG()[r]});
+ if(!s.off)s.off={};if(!s.ov)s.ov={};if(!s.cfg)s.cfg=STASH_CFG();SR.forEach(r=>{if(!s.cfg[r])s.cfg[r]=STASH_CFG()[r]});/* 2026-12-08 Tim: filler goal 100, not 50; move an untouched old default */const fc=s.cfg.Common;if(fc&&fc.stop===50&&fc.resume===20){fc.stop=100;fc.resume=30;for(const k of Object.keys(s.off))if((SITEM[k]||{}).r==='Common')s.off[k]=50}
  if(!s.tiers)s.tiers={Basic:true,Additional:true,Special:true,Unique:true};if(!Array.isArray(s.hist))s.hist=[];if(!s.haul)s.haul={};
  for(const k of Object.keys(s.n))stSync(k)}
 const SITEM=Object.fromEntries(DATA.items.filter(i=>i.sets.length).map(i=>[i.n.toLowerCase(),i]));
 const sk=n=>String(n).toLowerCase();
 const stCnt=n=>(cl.stash.n[sk(n)]||0);
 function stLim(n){const k=sk(n),i=SITEM[k],c=cl.stash.cfg[(i&&i.r)||'Uncommon']||STASH_CFG().Uncommon,o=cl.stash.ov[k]||{};return{on:c.on,stop:o.stop??c.stop,resume:o.resume??c.resume}}
-function stSync(n){const k=sk(n),L=stLim(k),c=stCnt(k);if(c>=L.stop)cl.stash.off[k]=true;else if(c<=L.resume||!cl.stash.off[k])delete cl.stash.off[k]}
+function stSync(n){const k=sk(n),L=stLim(k),c=stCnt(k),o=cl.stash.off[k];if(c>=L.stop)cl.stash.off[k]=L.stop;/* remember the stop it hit */else if(c<=L.resume||!o||(typeof o==='number'&&L.stop>o))delete cl.stash.off[k]/* raising the stop puts it back on the take list */}
 // 'take' | 'full' | null (rarity not tracked)
 function stState(n){const L=stLim(n);if(!L.on)return null;return cl.stash.off[sk(n)]?'full':'take'}
 function stSet(n,v){const k=sk(n);v=Math.max(0,Math.round(+v||0));if(v)cl.stash.n[k]=v;else delete cl.stash.n[k];stSync(k);saveCl()}
