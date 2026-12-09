@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keep or Drop</title>
+<title>Keep or Drop</title><meta name="claude:search" content="Loot helper for a looting game: decide which items to keep, sell or drop, track collection sets, storage counts and crates built. Tabs hold an item wall with rarity colors, set checklists, a haul logger with item pictures, and city seller prices.">
 <style>
 :root{--bg:#121211;--panel:#1c1c1a;--ink:#efede7;--mute:#9a988f;--line:#2f2e2b;--keep:#2fbf5b;--sell:#e3a31b;--drop:#6b6a65;--have:#4d8dff;
 --r-Common:#b5b3ad;--r-Uncommon:#67f835;--r-Epic:#e375ff;--r-Legendary:#ffd500;--r-Exotic:#ff5a5a}
@@ -407,7 +407,7 @@ body.lkpage #notes{display:none!important}
 .stsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.stsec h3{margin:0;font-size:15px}
 .sech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.sech #hq{flex:0 1 220px;font:inherit;font-size:13px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .sech .clbtn.main,.stsec .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.sech .clbtn[disabled]{opacity:.45;cursor:not-allowed}.sech .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
-.hband{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink);margin:14px 0 6px 2px}.hband i{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}
+.hband{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--rc,var(--ink));text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px 2px}.hkinds{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start}.hkg{min-width:0;max-width:100%}.hkg>b{display:block;font-size:11.5px;font-weight:600;color:var(--mute);margin:0 0 4px 2px}.hrow{display:flex;flex-wrap:wrap;gap:6px}.hrow>.hti{width:var(--ht,110px)}@media(max-width:600px){.hkg{width:100%}.hrow>.hti{width:calc((100% - 12px)/3)}}.hband i{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ht,110px),1fr));gap:6px}
 .hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.4;filter:grayscale(1)}
 .himg{position:relative;display:block;width:100%;height:calc(var(--ht,110px)*.55);padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer;transition:border-color .12s,box-shadow .12s;user-select:none}
@@ -419,10 +419,20 @@ body.lkpage #notes{display:none!important}
 .hnum:hover{border-color:var(--line)}.hnum:focus{border-color:var(--have);outline:none;background:var(--panel)}
 .hsz{margin-left:0}
 .hst{font-size:10px;color:var(--mute);margin-top:3px;display:flex;gap:4px;justify-content:center;align-items:center}
-.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.ctier{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;margin-top:4px;font-size:13px}.ctier span{color:var(--mute);font-size:11.5px}
-.crate{border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);display:flex;flex-direction:column;gap:4px}.crate.ready{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.crate.canbuy{border-color:var(--sell)}
-.cn{font-size:12px;font-weight:700}.cps{display:flex;gap:3px}.cp{position:relative;flex:1;min-width:0;border-radius:6px;background:var(--panel);padding:1px;text-align:center}.cp img{width:100%;height:26px;object-fit:contain}.cp i{display:block;font-style:normal;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
-.cp.buy{box-shadow:inset 0 0 0 1px var(--sell)}.cp.buy i{color:var(--sell)}.cp.miss{box-shadow:inset 0 0 0 1px #e5484d}.cp.miss i{color:#e5484d}.crate .clbtn{font-size:11.5px;padding:2px 6px}.crate.ready .clbtn{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}
+.ccgrp{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.ccgrp span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--mute);font-size:12px}
+.cbuy{display:flex;gap:5px;align-items:center;margin:0!important}
+.cpois{display:flex;flex-direction:column;gap:4px}.cpoi{display:grid;grid-template-columns:26px minmax(130px,200px) minmax(60px,1fr) minmax(0,2fr);gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 8px;cursor:pointer}
+.cpoi:hover{border-color:var(--mute)}.cpoi.on{border-color:var(--have);box-shadow:inset 0 0 0 1px var(--have)}.cprk{font-weight:800;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}.cpoi:first-child .cprk{color:var(--ink)}
+.cpnm{font-weight:700;font-size:13.5px;min-width:0}.cpnm small{display:block;font-weight:500;color:var(--mute);font-size:11.5px}.cpbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.cpbar b{display:block;height:100%;background:var(--have)}
+.cpits{display:flex;gap:3px;align-items:center;min-width:0;overflow:hidden}.cpits img{width:30px;height:30px;object-fit:contain;flex:none;background:var(--bg);border-radius:6px}.cpits i{font-style:normal;font-size:11px;color:var(--mute)}
+@media(max-width:700px){.cpoi{grid-template-columns:22px minmax(0,1fr) 70px}.cpits{grid-column:2/-1}}
+.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ct,140px),1fr));gap:8px}
+.crate{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel);display:flex;flex-direction:column;gap:5px;min-width:0;transition:opacity .12s}.crate.dim{opacity:.3}
+.ccn{display:block;font-size:max(12px,calc(var(--ct,140px)*.095));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccps{display:flex;gap:4px}.ccp{position:relative;flex:1;min-width:0;border-radius:7px;background:var(--bg);padding:2px;text-align:center;border:1.5px solid transparent}.ccp img{display:block;width:100%;height:calc(var(--ct,140px)*.3);object-fit:contain}.ccp i{display:block;font-style:normal;font-size:max(9.5px,min(calc(var(--ct,140px)*.085),calc(var(--ct,140px)*.33/var(--np,3))));font-weight:700;font-variant-numeric:tabular-nums}
+.ccp .tg{position:absolute;top:1px;left:1px;font-size:8.5px;font-weight:800;border-radius:5px;padding:0 3px;line-height:1.35}.ccp.miss{border:1.5px dashed var(--mute)}.ccp.miss img{opacity:.35;filter:grayscale(1)}.ccp.miss .tg{background:#f2c14e;color:#1a1300}.ccp.buy{border-color:var(--mute)}.ccp.buy .tg{background:var(--ink);color:var(--bg)}
+.ccp.here{border:2px solid var(--have)}.ccp.here img{opacity:1;filter:none}
+.crate .clbtn{font-size:12px;font-weight:600;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .tile.full{filter:grayscale(1);opacity:.4;transition:opacity .15s}.tile.full:hover{opacity:.85}
 .tile.tbl{box-shadow:0 0 0 3px #4d8dff,0 0 14px rgba(77,141,255,.55)}
@@ -934,7 +944,7 @@ function stSync(n){const k=sk(n),L=stLim(k),c=stCnt(k),o=cl.stash.off[k];if(c>=L
 // 'take' | 'full' | null (rarity not tracked)
 function stState(n){const L=stLim(n);if(!L.on)return null;return cl.stash.off[sk(n)]?'full':'take'}
 function stSet(n,v){const k=sk(n);v=Math.max(0,Math.round(+v||0));if(v)cl.stash.n[k]=v;else delete cl.stash.n[k];stSync(k);saveCl()}
-let stSettings=false,stEdit=false,stMsg='',stQ='',hTile=+store.get('rr_htile',110)||110;
+let stSettings=false,stEdit=false,stMsg='',stQ='',hTile=+store.get('rr_htile',110)||110,cTile=+store.get('rr_ctile',140)||140,cBuy=!!store.get('rr_cbuy',false),cPoi='',cAll=false;
 const stSnap=label=>{const S=cl.stash;S.hist=[...(S.hist||[]).slice(-9),{label,n:{...S.n},off:{...S.off}}]};
 function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');v.style.setProperty('--ht',hTile+'px');const kf=x=>x>=1000?'$'+(x/1000).toFixed(x>=10000?0:1)+'k':'$'+x;
  if(!S.haul||typeof S.haul!=='object')S.haul={};
@@ -946,17 +956,25 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');v.style.se
  const RO={Uncommon:0,Common:1,Epic:2,Legendary:3,Exotic:4};const q=stQ.trim().toLowerCase();
  const hl=all.filter(i=>!q||i.n.toLowerCase().includes(q)).sort((a,b)=>RO[a.r]-RO[b.r]||a.n.localeCompare(b.n));
  const hn=Object.values(S.haul).reduce((a,b)=>a+b,0),hk=Object.keys(S.haul).length;
- /* 2026-12-09 Tim: group the haul by item type (same KINDS as the Wall shelf); rarity order inside each group */const hg={};hl.forEach(i=>(hg[kindOf(i)]=hg[kindOf(i)]||[]).push(i));
- const bands=Object.keys(hg).sort((a,b)=>a-b).map(kk=>{const K=KINDS[kk]||['Other','📦'];return `<div class="hband">${K[1]} ${K[0]}<i>${hg[kk].length}</i></div><div class="hgrid">${hg[kk].map(i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);
-  return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Click: add 1 · Shift-click: add 10 · Ctrl-click or right-click: remove 1 · Ctrl+Shift-click: remove 10" aria-label="Add one ${esc(i.n)}"><img src="${i.img}" alt=""></button><div class="hnm">${esc(i.n)}</div>
+ /* 2026-12-08 Tim: rarity bands first; inside a band, items of the same type sit together (Wall KINDS) */const RL={Uncommon:'Green (Uncommon)',Common:'Filler (Common)'},hr={};hl.forEach(i=>(hr[i.r]=hr[i.r]||[]).push(i));
+ const hcell=i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Click: add 1 · Shift-click: add 10 · Ctrl-click or right-click: remove 1 · Ctrl+Shift-click: remove 10" aria-label="Add one ${esc(i.n)}"><img src="${i.img}" alt=""></button><div class="hnm">${esc(i.n)}</div>
    <input class="hnum${d?'':' z'}" type="number" min="0" inputmode="numeric" value="${d?d:''}" placeholder="0" data-hval="${esc(k)}" aria-label="${esc(i.n)} this raid" title="Click to type a number">
-   <div class="hst">${c} stored ${pill(k)}</div></div>`}).join('')}</div>`}).join('');
- // 2) Log a crate: every collection on one screen
- const crates=tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
-  return `<div class="ctier"><b>${t}</b><span>${ss[0].reward}</span></div>`+ss.map(s=>{let ok=true,buy=0;
-   const parts=s.parts.map(p=>{const c=stCnt(p.name),miss=Math.max(0,p.qty-c);if(miss){if(p.buy)buy+=p.buy*miss;else ok=false}
-    return `<span class="cp${miss?(p.buy?' buy':' miss'):''}" title="${esc(p.name)}: ${c} stored, needs ${p.qty}${miss&&p.buy?' (buy for '+kf(p.buy*miss)+')':''}"><img src="${p.img}" alt=""><i>${p.qty>1?c+'/'+p.qty:c}</i></span>`}).join('');
-   return `<div class="crate${ok?(buy?' canbuy':' ready'):''}"><div class="cn">${esc(s.label.replace(t+': ','').replace(t+' ',''))}</div><div class="cps">${parts}</div><button class="clbtn" data-stmade="${esc(s.label)}" title="${ok?(buy?'Ready after buying '+kf(buy)+' from clerks':'You have everything'):'Missing raid-only pieces (logs anyway if you built it)'}">${buy&&ok?'Made · buy '+kf(buy):'Made crate'}</button></div>`}).join('')}).join('');
+   <div class="hst">${c} stored ${pill(k)}</div></div>`};
+ const bands=Object.keys(hr).sort((a,b)=>RO[a]-RO[b]).map(r=>{const g={};hr[r].forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));
+  return `<div class="hband" style="--rc:var(--r-${r})">${RL[r]||r}<i>${hr[r].length}</i></div><div class="hkinds">${Object.keys(g).sort((a,b)=>a-b).map(kk=>{const K=KINDS[kk]||['Other','📦'];return `<div class="hkg"><b>${K[1]} ${K[0]}</b><div class="hrow">${g[kk].sort((a,b)=>a.n.localeCompare(b.n)).map(hcell).join('')}</div></div>`}).join('')}</div>`}).join('');
+ // 2) Log a crate. Pieces you're short get a mark (🛒 = clerk sells it, LOOT = raid-only). No "ready" styling (Tim, 2026-12-08).
+ // "Where to raid next": rank POIs by the missing pieces they can drop, weighted by loot-table odds (smallest table = best odds; "Anywhere" ignored, Tim's rule)
+ const cx=sets.map(s=>{let miss=0,buy=0;const ps=s.parts.map(p=>{const c=stCnt(p.name),m=Math.max(0,p.qty-c);if(m){if(p.buy)buy+=p.buy*m;else miss+=m}return{p,c,m}});return{s,ps,miss,buy}});
+ const poiOf=p=>{const i=SITEM[sk(p.name)];return [...new Set([...(p.poi||[]),...((i&&i.seen)||[]),...((cl.seen&&i&&cl.seen[i.id])||[])])].filter(x=>!/^Anywhere/.test(x))};
+ const oddsAt=(p,poi)=>{const i=SITEM[sk(p.name)],ts=(i&&i.t)||[];let o=0;ts.forEach(t=>{const at=(DATA.tables[t]||[]).some(x=>x===poi||(/trash/i.test(x)&&/trash/i.test(poi)));if(at&&DATA.tsize[t])o=Math.max(o,1/DATA.tsize[t])});return o||1/20};
+ const PR={};cx.forEach(x=>x.ps.forEach(({p,m})=>{if(!m||(p.buy&&!cBuy))return;poiOf(p).forEach(poi=>{const r=PR[poi]||(PR[poi]={poi,score:0,n:0,items:new Map(),sets:new Set()});const o=oddsAt(p,poi);r.score+=m*o;r.n+=m;r.sets.add(x.s.label);const k=sk(p.name),e=r.items.get(k)||{p,m:0,o};e.m+=m;r.items.set(k,e)})}));
+ const pr=Object.values(PR).sort((a,b)=>b.score-a.score||b.n-a.n),top=pr.length?pr[0].score:1;
+ if(cPoi&&!PR[cPoi])cPoi='';const hot=cPoi?PR[cPoi]:null;
+ const poiRows=(cAll?pr:pr.slice(0,6)).map((r,ix)=>{const its=[...r.items.values()].sort((a,b)=>b.o-a.o);return `<button class="cpoi${cPoi===r.poi?' on':''}" data-cpoi="${esc(r.poi)}" aria-pressed="${cPoi===r.poi}" title="Show which crates ${esc(r.poi)} helps"><span class="cprk">${ix+1}</span><span class="cpnm">${esc(r.poi)}<small>${r.n} piece${r.n>1?'s':''} for ${r.sets.size} crate${r.sets.size>1?'s':''}</small></span><span class="cpbar"><b style="width:${Math.max(4,Math.round(r.score/top*100))}%"></b></span><span class="cpits">${its.slice(0,8).map(e=>`<img src="${e.p.img}" alt="" title="${esc(e.p.name)}: need ${e.m} · ${(e.o*100).toFixed(0)}% per roll here">`).join('')}${its.length>8?`<i>+${its.length-8}</i>`:''}</span></button>`}).join('');
+ const ccard=x=>{const s=x.s,t=s.tier,nm=s.label.replace(t+': ','').replace(t+' ',''),dim=hot&&!hot.sets.has(s.label);
+  const parts=x.ps.map(({p,c,m})=>{const here=hot&&m&&hot.items.has(sk(p.name));return `<span class="ccp${m?(p.buy?' buy':' miss'):''}${here?' here':''}" title="${esc(p.name)}: ${c} stored, needs ${p.qty}${m?(p.buy?' · clerk sells it ('+kf(p.buy*m)+')':' · raid-only'):''}${m&&!p.buy?' · drops at '+esc(poiOf(p).join(', ')):''}"><img src="${p.img}" alt="">${m?(p.buy?'<span class="tg">🛒</span>':'<span class="tg">LOOT</span>'):''}<i>${p.qty>1?c+'/'+p.qty:c}</i></span>`}).join('');
+  return `<div class="crate${dim?' dim':''}"><span class="ccn" title="${esc(s.label)}">${esc(nm)}</span><div class="ccps" style="--np:${x.ps.length}">${parts}</div><button class="clbtn" data-stmade="${esc(s.label)}" title="Log this crate: takes its pieces out of storage (Undo above)">Made crate${x.buy&&!x.miss?' · '+kf(x.buy):''}</button></div>`};
+ const crates=tiers.filter(t=>S.tiers[t]).map(t=>{const ss=cx.filter(x=>x.s.tier===t);if(!ss.length)return'';return `<div class="ccgrp">${t}<span>${esc(ss[0].s.reward)}</span></div><div class="crates">${ss.map(ccard).join('')}</div>`}).join('');
  // 3) Storage counts + limits (only for fixing things)
  const cfgRows=SR.map(r=>{const c=S.cfg[r];return `<tr><td><span class="rdot" style="--rc:var(--r-${r})"></span>${r}</td><td><input type="checkbox" data-scfg="${r}:on"${c.on?' checked':''}></td><td><input type="number" min="1" data-scfg="${r}:stop" value="${c.stop}"></td><td><input type="number" min="0" data-scfg="${r}:resume" value="${c.resume}"></td></tr>`}).join('');
  const settings=stSettings?`<div class="stset"><table><tr><th>Rarity</th><th>Track</th><th>Stop taking at</th><th>Take again at</th></tr>${cfgRows}</table>
@@ -978,10 +996,16 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');v.style.se
   ${stMsg||lastH?`<div class="btnrow stbar">${stMsg?`<span class="msg">${esc(stMsg)}</span>`:''}${lastH?`<button class="clbtn" data-sundo="1">Undo: ${esc(lastH.label)}</button>`:''}</div>`:''}
   <section class="stsec"><div class="sech"><h3>This raid's haul</h3><input type="search" id="hq" placeholder="Find an item" value="${esc(stQ)}" autocomplete="off"><label class="tsz hsz" title="Tile size for this page (double-click to reset)">Tile size <input type="range" id="htsz" min="80" max="220" step="5" value="${hTile}"></label><button class="clbtn main" data-hcommit="1"${hn?'':' disabled'}>Add to storage${hn?` (${hn} item${hn>1?'s':''}, ${hk} kind${hk>1?'s':''})`:''}</button>${hn?'<button class="clbtn" data-hclear="1">Clear</button>':''}</div>
    <p class="mute">Click a picture to add 1, Shift-click to add 10. Ctrl-click (or right-click) takes 1 off, Ctrl+Shift-click takes 10 off. Or click the number under the name to type it. Nothing changes in storage until you press Add to storage.</p>${bands||'<p class="mute">No item matches.</p>'}</section>
-  <section class="stsec"><div class="sech"><h3>Log a crate</h3><span class="mute">Green = you have every piece · yellow = ready after buying from a clerk · red piece = raid-only piece missing</span></div><div class="crates">${crates}</div></section>
+  <section class="stsec" id="ccsec" style="--ct:${cTile}px"><div class="sech"><h3>Where to raid next</h3><label class="mute cbuy"><input type="checkbox" data-cbuy="1"${cBuy?' checked':''}> Count clerk items too</label></div>
+   <p class="mute">Places ranked by the pieces you're still missing for your crates, weighted by the odds of each item's loot table there (smaller table = better odds). Safes and cabinets that drop anywhere are left out. Click a place to light up the crates it helps.</p>
+   <div class="cpois">${poiRows||'<p class="mute">Nothing missing. Every crate has its raid-only pieces.</p>'}</div>${pr.length>6?`<button class="clbtn" data-call="1" style="margin-top:5px">${cAll?'Show top 6':'Show all '+pr.length+' places'}</button>`:''}
+   <div class="sech" style="margin-top:14px"><h3>Log a crate</h3><label class="tsz hsz" title="Tile size for Log a crate (double-click to reset)">Tile size <input type="range" id="ctsz" min="110" max="260" step="5" value="${cTile}"></label>${cPoi?`<button class="clbtn" data-cpoi="">Show all crates</button>`:''}</div>
+   <p class="mute"><b>LOOT</b> = a raid-only piece you're short · <b>🛒</b> = short, but a clerk sells it. Made crate takes the pieces out of storage.</p>${crates}</section>
   <section class="stsec"><div class="sech"><h3>Storage</h3><button class="clbtn" data-sedit="1" aria-pressed="${stEdit}">Fix storage counts</button><button class="clbtn" data-sset="1" aria-pressed="${stSettings}">⚙ Limits</button></div>${settings}${editor}</section>`;
  stMsg='';if(document.activeElement&&document.activeElement.id!=='hq'){}}
 $('#stashView').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const S=cl.stash,d=t.dataset;
+ if(d.call){cAll=!cAll;return renderStash()}
+ if(d.cpoi!==undefined){cPoi=cPoi===d.cpoi?'':d.cpoi;return renderStash()}
  if(d.sset){stSettings=!stSettings;return renderStash()}
  if(d.sedit){stEdit=!stEdit;return renderStash()}
  if(d.hadd){/* Ctrl (Cmd on Mac) + click takes off; Shift makes it 10 */const st=(e.shiftKey?10:1)*(e.ctrlKey||e.metaKey?-1:1),n=(S.haul[d.hadd]||0)+st;if(n>0)S.haul[d.hadd]=n;else delete S.haul[d.hadd];saveCl();return renderStash()}
@@ -995,9 +1019,10 @@ $('#stashView').addEventListener('click',e=>{const t=e.target.closest('button');
  if(d.sundo){const h=(S.hist||[]).pop();if(h){S.n=h.n;S.off=h.off;saveCl();stMsg='Undone: '+h.label+'.'}return renderStash()}
  if(d.stzero){stSnap('reset to 0');S.n={};S.off={};saveCl();stMsg='All counts set to 0.';return renderStash()}});
 $('#stashView').addEventListener('contextmenu',e=>{const b=e.target.closest('button[data-hadd]');if(!b)return;e.preventDefault();const S=cl.stash,k=b.dataset.hadd,n=(S.haul[k]||0)-(e.shiftKey?10:1);if(n>0)S.haul[k]=n;else delete S.haul[k];saveCl();renderStash()});
-$('#stashView').addEventListener('input',e=>{if(e.target.id==='htsz'){hTile=+e.target.value;store.set('rr_htile',hTile);$('#stashView').style.setProperty('--ht',hTile+'px');return}if(e.target.id==='hq'){stQ=e.target.value;const pos=e.target.selectionStart;renderStash();const h=$('#hq');h.focus();h.setSelectionRange(pos,pos)}});
-$('#stashView').addEventListener('dblclick',e=>{if(e.target.id==='htsz'){hTile=110;store.set('rr_htile',110);e.target.value=110;$('#stashView').style.setProperty('--ht','110px')}});
+$('#stashView').addEventListener('input',e=>{if(e.target.id==='ctsz'){cTile=+e.target.value;store.set('rr_ctile',cTile);$('#ccsec').style.setProperty('--ct',cTile+'px');return}if(e.target.id==='htsz'){hTile=+e.target.value;store.set('rr_htile',hTile);$('#stashView').style.setProperty('--ht',hTile+'px');return}if(e.target.id==='hq'){stQ=e.target.value;const pos=e.target.selectionStart;renderStash();const h=$('#hq');h.focus();h.setSelectionRange(pos,pos)}});
+$('#stashView').addEventListener('dblclick',e=>{if(e.target.id==='ctsz'){cTile=140;store.set('rr_ctile',140);e.target.value=140;$('#ccsec').style.setProperty('--ct','140px');return}if(e.target.id==='htsz'){hTile=110;store.set('rr_htile',110);e.target.value=110;$('#stashView').style.setProperty('--ht','110px')}});
 $('#stashView').addEventListener('change',e=>{const t=e.target,d=t.dataset,S=cl.stash;
+ if(d.cbuy){cBuy=t.checked;store.set('rr_cbuy',cBuy);return renderStash()}
  if(d.hval){const n=Math.max(0,Math.round(+t.value||0));if(n)S.haul[d.hval]=n;else delete S.haul[d.hval];saveCl();return renderStash()}
  if(d.sval){stSet(d.sval,t.value);return renderStash()}
  if(d.scfg){const[r,f]=d.scfg.split(':');S.cfg[r][f]=f==='on'?t.checked:Math.max(f==='stop'?1:0,+t.value||0);Object.keys(S.n).forEach(stSync);Object.keys(S.off).forEach(stSync);saveCl();return renderStash()}
