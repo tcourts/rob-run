@@ -409,7 +409,7 @@ body.lkpage #notes{display:none!important}
 .sech .clbtn.main,.stsec .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.sech .clbtn[disabled]{opacity:.45;cursor:not-allowed}.sech .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
 .hband{font-size:12px;font-weight:700;color:var(--rc);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-.hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.5}
+.hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.4;filter:grayscale(1)}
 .himg{position:relative;display:block;width:100%;height:58px;padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer}.himg:active{transform:scale(.95)}
 .himg img{width:100%;height:100%;object-fit:contain}.himg .hd{position:absolute;top:2px;right:3px;font-size:12px;font-weight:800;background:var(--keep);color:#06210f;border-radius:7px;padding:0 5px}
 .hnm{font-size:11px;line-height:1.15;margin:3px 0;height:2.3em;overflow:hidden}.hct{display:flex;gap:2px;justify-content:center}.hct input{width:40px;text-align:center;font-size:13px}.hct .clbtn{padding:0 7px}
@@ -419,16 +419,15 @@ body.lkpage #notes{display:none!important}
 .cn{font-size:12px;font-weight:700}.cps{display:flex;gap:3px}.cp{position:relative;flex:1;min-width:0;border-radius:6px;background:var(--panel);padding:1px;text-align:center}.cp img{width:100%;height:26px;object-fit:contain}.cp i{display:block;font-style:normal;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
 .cp.buy{box-shadow:inset 0 0 0 1px var(--sell)}.cp.buy i{color:var(--sell)}.cp.miss{box-shadow:inset 0 0 0 1px #e5484d}.cp.miss i{color:#e5484d}.crate .clbtn{font-size:11.5px;padding:2px 6px}.crate.ready .clbtn{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}
 
-.tile.full{background:color-mix(in srgb,var(--panel) 85%,#e5484d);border:3px solid #e5484d}
-.tile.full img{opacity:.3;filter:grayscale(1)}.tile.full .cap,.tile.full .buy,.tile.full .lo{opacity:.5}.tile.full:hover img{opacity:.75;filter:none}
+.tile.full{filter:grayscale(1);opacity:.4;transition:opacity .15s}.tile.full:hover{opacity:.85}
 .tile.tbl{box-shadow:0 0 0 3px #4d8dff,0 0 14px rgba(77,141,255,.55)}
 .tile .stc{position:absolute;bottom:24px;left:6px;font-size:11px;font-weight:800;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
-.tile.full .stc{background:#e5484d}
+.tile.full .stc{background:#4a4a46}
 .tile.half .stc{bottom:20px;left:4px;font-size:10px;padding:0 5px}
-.poibar button.hf[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff}
+.poibar button.hf[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
 #stashView[hidden],body.lkpage #stashView{display:none!important}
 #stashView{padding-bottom:40px}#stashView .mute{color:var(--mute);font-size:13px;margin:4px 0}
-.sthead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.sthead h2{margin:4px 0}.sthead .tk{color:var(--keep)}.sthead .fl{color:#e5484d}
+.sthead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.sthead h2{margin:4px 0}.sthead .tk{color:var(--keep)}.sthead .fl{color:var(--mute)}
 .stsum{font-size:14px;color:var(--mute)}.stsum b{font-size:22px;color:var(--ink)}
 .stbar{flex-wrap:wrap;gap:6px;margin:10px 0}.stbar .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}.stbar .msg{font-size:13px;color:var(--keep);align-self:center}
 .stset{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}.stset table{border-collapse:collapse;font-size:13px}.stset th,.stset td{padding:4px 10px;text-align:left}.stset th{color:var(--mute);font-weight:600}
@@ -448,8 +447,8 @@ body.lkpage #notes{display:none!important}
 .stnm{font-size:12.5px;line-height:1.2;min-width:0}.stnm span{display:block;font-size:10.5px;color:var(--mute)}.stnm .lo{font-style:normal;font-weight:800;color:#f2c14e}
 .stct{display:flex;align-items:center;gap:3px}.stct input{width:44px;text-align:center;font-variant-numeric:tabular-nums}.stct .clbtn{padding:1px 8px}
 .stst{grid-column:2/4;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.stst small{color:var(--mute);font-size:10.5px}
-.stpill{font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:0 5px}.stpill.take{background:var(--keep);color:#06210f}.stpill.full{background:#e5484d;color:#fff}.stpill.any{background:var(--line);color:var(--mute)}
-.stit.full .stimg{opacity:.45;border-color:#e5484d}.stit.tbl .stimg{box-shadow:0 0 0 3px #4d8dff}
+.stpill{font-size:9.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:0 5px}.stpill.take{background:var(--keep);color:#06210f}.stpill.full{background:#6b6a65;color:#fff}.stpill.any{background:var(--line);color:var(--mute)}
+.stit.full .stimg{opacity:.4;filter:grayscale(1)}.stit.tbl .stimg{box-shadow:0 0 0 3px #4d8dff}
 .stov{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--mute)}.stov input{width:44px;font-size:11px}
 </style></head><body>
 <div class="top">
@@ -561,7 +560,7 @@ const RO={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};const lo=i=>i.r==='Un
 let L=DATA.items.filter(i=>i.sets.length&&(q?i.n.toLowerCase().includes(q):(onWall(i)&&(!rar||i.r===rar)&&(!hideHave||need(i).length)&&(!hideBuy||!(i.b&&i.r==='Uncommon'))&&(!hideFull||!fl(i)))));
 const qty=i=>{let m=1;for(const lab of i.sets){const s=setByLabel[lab];const p=s&&s.parts.find(p=>p.name.toLowerCase()===i.n.toLowerCase());if(p&&p.qty>m)m=p.qty}return m};
 const kf=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+v;
-const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));const st=stState(i.n),sc=stCnt(i.n),SL=stLim(i.n);return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}${st==='full'?' full':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}${st?`<span class="stc" title="In storage: ${sc}. ${st==='full'?'Full: leave it until you are down to '+SL.resume:'Take it: stop at '+SL.stop}">${sc}/${SL.stop}</span>`:''}<div class="cap">${i.n}</div></div>`};
+const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=poi&&((i.mine||[]).includes(poi)||(i.seen||[]).includes(poi));const st=stState(i.n),sc=stCnt(i.n),SL=stLim(i.n);return `<div class="tile${(i.b&&lo(i))||i.r==='Common'?' half':''}${i.b?' city':''}${gs?' guess':''}${st==='full'?' full':''}" data-lk="${i.id||i.n}" style="--rc:var(--r-${i.r},var(--line))" title="${i.n} · ${i.sets.join(', ')}${i.b?' · buy for $'+i.b.toLocaleString()+' at '+i.bd:' · raid only'}"><img src="${i.img}" alt="${i.n}">${i.b?`<span class="buy">🛒 ${kf(i.b)}</span>`:'<span class="lo">LOOT ONLY</span>'}${qty(i)>1?`<span class="q">x${qty(i)}</span>`:''}${gs?`<span class="gq" title="Probably here, not confirmed: ${i.lk.why}">?</span>`:me?'<span class="seen" title="You found it here">👁</span>':''}${st?`<span class="stc" title="In storage: ${sc}. ${st==='full'?'Full: leave it until you are down to '+SL.resume:'Take it: stop at '+SL.stop}">${st==='full'?'✓ FULL ':''}${sc}/${SL.stop}</span>`:''}<div class="cap">${i.n}</div></div>`};
 const srt=(a,b)=>fl(a)-fl(b)||(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>fl(a)-fl(b)||RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
@@ -936,7 +935,7 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x
  const tiers=['Basic','Additional','Special','Unique'];const sets=DATA.sets.filter(s=>S.tiers[s.tier]);
  const all=Object.values(SITEM).filter(i=>i.sets.some(l=>setByLabel[l]&&S.tiers[setByLabel[l].tier]));
  const nTake=all.filter(i=>stState(i.n)==='take').length,nFull=all.filter(i=>stState(i.n)==='full').length;
- const pill=k=>{const st=stState(k);return st==='full'?'<span class="stpill full">FULL</span>':st==='take'?'<span class="stpill take">TAKE</span>':''};
+ const pill=k=>{const st=stState(k);return st==='full'?'<span class="stpill full">✓ FULL</span>':st==='take'?'<span class="stpill take">TAKE</span>':''};
  // 1) This raid's haul: type or tap how many of each item you brought home
  const RO={Uncommon:0,Common:1,Epic:2,Legendary:3,Exotic:4};const q=stQ.trim().toLowerCase();
  const hl=all.filter(i=>!q||i.n.toLowerCase().includes(q)).sort((a,b)=>RO[a.r]-RO[b.r]||a.n.localeCompare(b.n));
@@ -967,7 +966,7 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x
  const editor=stEdit?tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
   return `<h3 class="sttier">${t}</h3><div class="stsets">${ss.map(s=>`<div class="stset1"><b>${esc(s.label.replace(t+': ','').replace(t+' ',''))}</b>${s.parts.map(row).join('')}</div>`).join('')}</div>`}).join(''):'';
  const lastH=(S.hist||[])[(S.hist||[]).length-1];
- v.innerHTML=`<div class="sthead"><div><h2>🎒 Haul</h2><p class="mute">Back at base: enter what you brought home, then press Add to storage. Log each crate you build. Items marked <b class="tk">TAKE</b> are on the Wall's take list; <b class="fl">FULL</b> ones show dimmed with a red outline there.</p></div>
+ v.innerHTML=`<div class="sthead"><div><h2>🎒 Haul</h2><p class="mute">Back at base: enter what you brought home, then press Add to storage. Log each crate you build. Items marked <b class="tk">TAKE</b> are on the Wall's take list; <b class="fl">✓ FULL</b> ones show grey and faded there.</p></div>
   <div class="stsum"><b>${nTake}</b> to take · <b>${nFull}</b> full</div></div>
   ${stMsg||lastH?`<div class="btnrow stbar">${stMsg?`<span class="msg">${esc(stMsg)}</span>`:''}${lastH?`<button class="clbtn" data-sundo="1">Undo: ${esc(lastH.label)}</button>`:''}</div>`:''}
   <section class="stsec"><div class="sech"><h3>This raid's haul</h3><input type="search" id="hq" placeholder="Find an item" value="${esc(stQ)}" autocomplete="off"><button class="clbtn main" data-hcommit="1"${hn?'':' disabled'}>Add to storage${hn?` (${hn} item${hn>1?'s':''}, ${hk} kind${hk>1?'s':''})`:''}</button>${hn?'<button class="clbtn" data-hclear="1">Clear</button>':''}</div>
