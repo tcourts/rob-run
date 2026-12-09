@@ -407,7 +407,7 @@ body.lkpage #notes{display:none!important}
 .stsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}.stsec h3{margin:0;font-size:15px}
 .sech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.sech #hq{flex:0 1 220px;font:inherit;font-size:13px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .sech .clbtn.main,.stsec .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.sech .clbtn[disabled]{opacity:.45;cursor:not-allowed}.sech .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
-.hband{font-size:12px;font-weight:700;color:var(--rc);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.hband{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink);margin:14px 0 6px 2px}.hband i{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ht,110px),1fr));gap:6px}
 .hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.4;filter:grayscale(1)}
 .himg{position:relative;display:block;width:100%;height:calc(var(--ht,110px)*.55);padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer;transition:border-color .12s,box-shadow .12s;user-select:none}
@@ -483,6 +483,9 @@ let poi=store.get('rr_poi','');if(poi==='Anywhere (safes, cabinets)')poi='';let 
 let rar=''; // rarity filter removed 2026-11-29: the Wall is already split into rarity bands
 let rsort=store.get('rr_rsort',false);const RARS=['Uncommon','Epic','Legendary','Exotic','Common'];const ROK={Exotic:0,Legendary:1,Epic:2,Uncommon:3,Common:4};
 let th=Infinity;
+/* item types by image prefix: Wall city shelf + Haul groups share these */
+const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],['Electronics','💻',/^(laptop|phone|headphones|console|electronics_box|car_device)/],['Alcohol & smokes','🍾',/^(alcohol|cigar|lighter)/],['Weapon care','🔫',/^(gun_grease|gunpowder|weapon|blade)/],['Medical','💊',/^(vial|pharma|condoms|perfume)/],['Car','🚗',/^car_/],['Camping & gear','⛺',/^(equip|burner)/],['Collectibles','🃏',/^(comics|journal|poker|baseball|toy|antique)/]];
+const kindOf=i=>{const f=(i.f||i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
 const TYPES=['Basic','Additional','Special','Unique'];let setType=store.get('rr_settype','all'),setGrp=store.get('rr_setgrp','poi');if(setType!=='all'&&!TYPES.includes(setType))setType='all';
 let pins=store.get('rr_pins',[]).filter(l=>DATA.sets.some(s=>s.label===l)); // pinned set labels, in pin order
 const key=(s,n)=>s+'|'+n.toLowerCase();
@@ -569,9 +572,7 @@ const tile=i=>{const gs=poi&&!i.poi.includes(poi)&&(i.lkp||[]).includes(poi),me=
 const srt=(a,b)=>fl(a)-fl(b)||(rsort?RO[a.r]-RO[b.r]:0)||(a.t[0]||'zz').localeCompare(b.t[0]||'zz')||RO[a.r]-RO[b.r]||a.n.localeCompare(b.n);
 const RS=(a,b)=>fl(a)-fl(b)||RO[a.r]-RO[b.r]||b.p-a.p||a.n.localeCompare(b.n);
 const BO={Uncommon:0,Epic:1,Legendary:2,Exotic:3,Common:4};
-const KINDS=[['Jewelry','💍',/^(ring|earrings|necklace|watch|jewelry_pouch)/],['Electronics','💻',/^(laptop|phone|headphones|console|electronics_box|car_device)/],['Alcohol & smokes','🍾',/^(alcohol|cigar|lighter)/],['Weapon care','🔫',/^(gun_grease|gunpowder|weapon|blade)/],['Medical','💊',/^(vial|pharma|condoms|perfume)/],['Car','🚗',/^car_/],['Camping & gear','⛺',/^(equip|burner)/],['Collectibles','🃏',/^(comics|journal|poker|baseball|toy|antique)/]];
 const kOrd='color';const hk=i=>i.hu>=500?i.hu:(i.hu+15)%360;const HS=(a,b)=>fl(a)-fl(b)||hk(a)-hk(b)||b.p-a.p;
-const kindOf=i=>{const f=(i.f||i.img||'').split('/').pop();const k=KINDS.findIndex(k=>k[2].test(f));return k<0?KINDS.length:k};
 const kindShelves=arr=>{const g={};arr.forEach(i=>(g[kindOf(i)]=g[kindOf(i)]||[]).push(i));return `<div class="kinds">${Object.keys(g).sort((a,b)=>a-b).map(k=>{const K=KINDS[k]||['Other','📦'];const t=g[k].sort(kOrd==='color'?HS:RS);return `<div class="kgrp"><b>${K[1]} ${K[0]}<i>${t.length}</i></b><div class="ktiles">${t.map(tile).join('')}</div></div>`}).join('')}</div>`};
 // city-buyable shelf is for the cheap Uncommon/Common clerk items; a buyable Epic+ item (e.g. HUBRID Laptop) stays in its rarity band with its 🛒 price
 const shelves=arr=>{arr=[...new Set(arr)];const r=arr.filter(i=>!i.b||!lo(i)),c=arr.filter(i=>i.b&&lo(i)).sort(RS);
@@ -945,10 +946,11 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');v.style.se
  const RO={Uncommon:0,Common:1,Epic:2,Legendary:3,Exotic:4};const q=stQ.trim().toLowerCase();
  const hl=all.filter(i=>!q||i.n.toLowerCase().includes(q)).sort((a,b)=>RO[a.r]-RO[b.r]||a.n.localeCompare(b.n));
  const hn=Object.values(S.haul).reduce((a,b)=>a+b,0),hk=Object.keys(S.haul).length;
- const bands=[...new Set(hl.map(i=>i.r))].map(r=>`<div class="hband" style="--rc:var(--r-${r})">${r==='Uncommon'?'Green (Uncommon)':r==='Common'?'Filler (Common)':r}</div><div class="hgrid">${hl.filter(i=>i.r===r).map(i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);
+ /* 2026-12-09 Tim: group the haul by item type (same KINDS as the Wall shelf); rarity order inside each group */const hg={};hl.forEach(i=>(hg[kindOf(i)]=hg[kindOf(i)]||[]).push(i));
+ const bands=Object.keys(hg).sort((a,b)=>a-b).map(kk=>{const K=KINDS[kk]||['Other','📦'];return `<div class="hband">${K[1]} ${K[0]}<i>${hg[kk].length}</i></div><div class="hgrid">${hg[kk].map(i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);
   return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Click: add 1 · Shift-click: add 10 · Ctrl-click or right-click: remove 1 · Ctrl+Shift-click: remove 10" aria-label="Add one ${esc(i.n)}"><img src="${i.img}" alt=""></button><div class="hnm">${esc(i.n)}</div>
    <input class="hnum${d?'':' z'}" type="number" min="0" inputmode="numeric" value="${d?d:''}" placeholder="0" data-hval="${esc(k)}" aria-label="${esc(i.n)} this raid" title="Click to type a number">
-   <div class="hst">${c} stored ${pill(k)}</div></div>`}).join('')}</div>`).join('');
+   <div class="hst">${c} stored ${pill(k)}</div></div>`}).join('')}</div>`}).join('');
  // 2) Log a crate: every collection on one screen
  const crates=tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
   return `<div class="ctier"><b>${t}</b><span>${ss[0].reward}</span></div>`+ss.map(s=>{let ok=true,buy=0;
