@@ -408,11 +408,16 @@ body.lkpage #notes{display:none!important}
 .sech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.sech #hq{flex:0 1 220px;font:inherit;font-size:13px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .sech .clbtn.main,.stsec .clbtn.main{background:var(--keep);border-color:var(--keep);color:#06210f;font-weight:700}.sech .clbtn[disabled]{opacity:.45;cursor:not-allowed}.sech .clbtn[aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
 .hband{font-size:12px;font-weight:700;color:var(--rc);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ht,110px),1fr));gap:6px}
 .hti{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;background:var(--bg)}.hti.got{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.hti.full .himg{opacity:.4;filter:grayscale(1)}
-.himg{position:relative;display:block;width:100%;height:58px;padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer}.himg:active{transform:scale(.95)}
+.himg{position:relative;display:block;width:100%;height:calc(var(--ht,110px)*.55);padding:3px;border-radius:8px;border:2px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 22%,var(--panel));cursor:pointer;transition:border-color .12s,box-shadow .12s;user-select:none}
+.himg:hover,.himg:focus-visible{border-color:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 35%,transparent);outline:none}.himg:active{transform:scale(.95)}
 .himg img{width:100%;height:100%;object-fit:contain}.himg .hd{position:absolute;top:2px;right:3px;font-size:12px;font-weight:800;background:var(--keep);color:#06210f;border-radius:7px;padding:0 5px}
-.hnm{font-size:11px;line-height:1.15;margin:3px 0;height:2.3em;overflow:hidden}.hct{display:flex;gap:2px;justify-content:center}.hct input{width:40px;text-align:center;font-size:13px}.hct .clbtn{padding:0 7px}
+.hnm{font-size:11px;line-height:1.15;margin:4px 0 1px;height:2.3em;overflow:hidden}.hnum{display:block;width:100%;box-sizing:border-box;margin:0;padding:0;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--keep);font-family:inherit;font-size:20px;font-weight:800;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;cursor:text}
+.hnum::-webkit-outer-spin-button,.hnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hnum.z,.hnum::placeholder{color:var(--mute);font-weight:600;opacity:.6}
+.hnum:hover{border-color:var(--line)}.hnum:focus{border-color:var(--have);outline:none;background:var(--panel)}
+.hsz{margin-left:0}
 .hst{font-size:10px;color:var(--mute);margin-top:3px;display:flex;gap:4px;justify-content:center;align-items:center}
 .crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}.ctier{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;margin-top:4px;font-size:13px}.ctier span{color:var(--mute);font-size:11.5px}
 .crate{border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);display:flex;flex-direction:column;gap:4px}.crate.ready{border-color:var(--keep);box-shadow:inset 0 0 0 1px var(--keep)}.crate.canbuy{border-color:var(--sell)}
@@ -928,9 +933,9 @@ function stSync(n){const k=sk(n),L=stLim(k),c=stCnt(k),o=cl.stash.off[k];if(c>=L
 // 'take' | 'full' | null (rarity not tracked)
 function stState(n){const L=stLim(n);if(!L.on)return null;return cl.stash.off[sk(n)]?'full':'take'}
 function stSet(n,v){const k=sk(n);v=Math.max(0,Math.round(+v||0));if(v)cl.stash.n[k]=v;else delete cl.stash.n[k];stSync(k);saveCl()}
-let stSettings=false,stEdit=false,stMsg='',stQ='';
+let stSettings=false,stEdit=false,stMsg='',stQ='',hTile=+store.get('rr_htile',110)||110;
 const stSnap=label=>{const S=cl.stash;S.hist=[...(S.hist||[]).slice(-9),{label,n:{...S.n},off:{...S.off}}]};
-function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x=>x>=1000?'$'+(x/1000).toFixed(x>=10000?0:1)+'k':'$'+x;
+function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');v.style.setProperty('--ht',hTile+'px');const kf=x=>x>=1000?'$'+(x/1000).toFixed(x>=10000?0:1)+'k':'$'+x;
  if(!S.haul||typeof S.haul!=='object')S.haul={};
  const tiers=['Basic','Additional','Special','Unique'];const sets=DATA.sets.filter(s=>S.tiers[s.tier]);
  const all=Object.values(SITEM).filter(i=>i.sets.some(l=>setByLabel[l]&&S.tiers[setByLabel[l].tier]));
@@ -941,8 +946,8 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x
  const hl=all.filter(i=>!q||i.n.toLowerCase().includes(q)).sort((a,b)=>RO[a.r]-RO[b.r]||a.n.localeCompare(b.n));
  const hn=Object.values(S.haul).reduce((a,b)=>a+b,0),hk=Object.keys(S.haul).length;
  const bands=[...new Set(hl.map(i=>i.r))].map(r=>`<div class="hband" style="--rc:var(--r-${r})">${r==='Uncommon'?'Green (Uncommon)':r==='Common'?'Filler (Common)':r}</div><div class="hgrid">${hl.filter(i=>i.r===r).map(i=>{const k=sk(i.n),d=S.haul[k]||0,c=stCnt(k),st=stState(k);
-  return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Tap to add 1"><img src="${i.img}" alt="">${d?`<span class="hd">+${d}</span>`:''}</button><div class="hnm">${esc(i.n)}</div>
-   <div class="hct"><button class="clbtn" data-hsub="${esc(k)}" aria-label="One less">−</button><input type="number" min="0" inputmode="numeric" value="${d||''}" placeholder="0" data-hval="${esc(k)}" aria-label="${esc(i.n)} this raid"><button class="clbtn" data-hadd="${esc(k)}" aria-label="One more">+</button></div>
+  return `<div class="hti${d?' got':''}${st==='full'?' full':''}" style="--rc:var(--r-${i.r})"><button class="himg" data-hadd="${esc(k)}" title="Click: add 1 · Shift-click: add 10 · Right-click: remove 1" aria-label="Add one ${esc(i.n)}"><img src="${i.img}" alt=""></button><div class="hnm">${esc(i.n)}</div>
+   <input class="hnum${d?'':' z'}" type="number" min="0" inputmode="numeric" value="${d?d:''}" placeholder="0" data-hval="${esc(k)}" aria-label="${esc(i.n)} this raid" title="Click to type a number">
    <div class="hst">${c} stored ${pill(k)}</div></div>`}).join('')}</div>`).join('');
  // 2) Log a crate: every collection on one screen
  const crates=tiers.filter(t=>S.tiers[t]).map(t=>{const ss=sets.filter(s=>s.tier===t);if(!ss.length)return'';
@@ -969,15 +974,15 @@ function renderStash(){stashInit();const S=cl.stash,v=$('#stashView');const kf=x
  v.innerHTML=`<div class="sthead"><div><h2>🎒 Haul</h2><p class="mute">Back at base: enter what you brought home, then press Add to storage. Log each crate you build. Items marked <b class="tk">TAKE</b> are on the Wall's take list; <b class="fl">✓ FULL</b> ones show grey and faded there.</p></div>
   <div class="stsum"><b>${nTake}</b> to take · <b>${nFull}</b> full</div></div>
   ${stMsg||lastH?`<div class="btnrow stbar">${stMsg?`<span class="msg">${esc(stMsg)}</span>`:''}${lastH?`<button class="clbtn" data-sundo="1">Undo: ${esc(lastH.label)}</button>`:''}</div>`:''}
-  <section class="stsec"><div class="sech"><h3>This raid's haul</h3><input type="search" id="hq" placeholder="Find an item" value="${esc(stQ)}" autocomplete="off"><button class="clbtn main" data-hcommit="1"${hn?'':' disabled'}>Add to storage${hn?` (${hn} item${hn>1?'s':''}, ${hk} kind${hk>1?'s':''})`:''}</button>${hn?'<button class="clbtn" data-hclear="1">Clear</button>':''}</div>
-   <p class="mute">Tap a picture to add 1, or type a number. Nothing changes in storage until you press Add to storage.</p>${bands||'<p class="mute">No item matches.</p>'}</section>
+  <section class="stsec"><div class="sech"><h3>This raid's haul</h3><input type="search" id="hq" placeholder="Find an item" value="${esc(stQ)}" autocomplete="off"><label class="tsz hsz" title="Tile size for this page (double-click to reset)">Tile size <input type="range" id="htsz" min="80" max="220" step="5" value="${hTile}"></label><button class="clbtn main" data-hcommit="1"${hn?'':' disabled'}>Add to storage${hn?` (${hn} item${hn>1?'s':''}, ${hk} kind${hk>1?'s':''})`:''}</button>${hn?'<button class="clbtn" data-hclear="1">Clear</button>':''}</div>
+   <p class="mute">Click a picture to add 1 (Shift-click adds 10, right-click takes 1 off), or click the number under the name to type it. Nothing changes in storage until you press Add to storage.</p>${bands||'<p class="mute">No item matches.</p>'}</section>
   <section class="stsec"><div class="sech"><h3>Log a crate</h3><span class="mute">Green = you have every piece · yellow = ready after buying from a clerk · red piece = raid-only piece missing</span></div><div class="crates">${crates}</div></section>
   <section class="stsec"><div class="sech"><h3>Storage</h3><button class="clbtn" data-sedit="1" aria-pressed="${stEdit}">Fix storage counts</button><button class="clbtn" data-sset="1" aria-pressed="${stSettings}">⚙ Limits</button></div>${settings}${editor}</section>`;
  stMsg='';if(document.activeElement&&document.activeElement.id!=='hq'){}}
 $('#stashView').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const S=cl.stash,d=t.dataset;
  if(d.sset){stSettings=!stSettings;return renderStash()}
  if(d.sedit){stEdit=!stEdit;return renderStash()}
- if(d.hadd){S.haul[d.hadd]=(S.haul[d.hadd]||0)+1;saveCl();return renderStash()}
+ if(d.hadd){S.haul[d.hadd]=(S.haul[d.hadd]||0)+(e.shiftKey?10:1);saveCl();return renderStash()}
  if(d.hsub){const n=(S.haul[d.hsub]||0)-1;if(n>0)S.haul[d.hsub]=n;else delete S.haul[d.hsub];saveCl();return renderStash()}
  if(d.hclear){S.haul={};saveCl();return renderStash()}
  if(d.hcommit){const ks=Object.keys(S.haul);if(!ks.length)return;const n=Object.values(S.haul).reduce((a,b)=>a+b,0);stSnap(`haul of ${n}`);ks.forEach(k=>stSet(k,stCnt(k)+S.haul[k]));S.haul={};saveCl();stMsg=`Added ${n} item${n>1?'s':''} to storage.`;return renderStash()}
@@ -987,7 +992,9 @@ $('#stashView').addEventListener('click',e=>{const t=e.target.closest('button');
  if(d.sdec){stSet(d.sdec,stCnt(d.sdec)-1);return renderStash()}
  if(d.sundo){const h=(S.hist||[]).pop();if(h){S.n=h.n;S.off=h.off;saveCl();stMsg='Undone: '+h.label+'.'}return renderStash()}
  if(d.stzero){stSnap('reset to 0');S.n={};S.off={};saveCl();stMsg='All counts set to 0.';return renderStash()}});
-$('#stashView').addEventListener('input',e=>{if(e.target.id==='hq'){stQ=e.target.value;const pos=e.target.selectionStart;renderStash();const h=$('#hq');h.focus();h.setSelectionRange(pos,pos)}});
+$('#stashView').addEventListener('contextmenu',e=>{const b=e.target.closest('button[data-hadd]');if(!b)return;e.preventDefault();const S=cl.stash,k=b.dataset.hadd,n=(S.haul[k]||0)-(e.shiftKey?10:1);if(n>0)S.haul[k]=n;else delete S.haul[k];saveCl();renderStash()});
+$('#stashView').addEventListener('input',e=>{if(e.target.id==='htsz'){hTile=+e.target.value;store.set('rr_htile',hTile);$('#stashView').style.setProperty('--ht',hTile+'px');return}if(e.target.id==='hq'){stQ=e.target.value;const pos=e.target.selectionStart;renderStash();const h=$('#hq');h.focus();h.setSelectionRange(pos,pos)}});
+$('#stashView').addEventListener('dblclick',e=>{if(e.target.id==='htsz'){hTile=110;store.set('rr_htile',110);e.target.value=110;$('#stashView').style.setProperty('--ht','110px')}});
 $('#stashView').addEventListener('change',e=>{const t=e.target,d=t.dataset,S=cl.stash;
  if(d.hval){const n=Math.max(0,Math.round(+t.value||0));if(n)S.haul[d.hval]=n;else delete S.haul[d.hval];saveCl();return renderStash()}
  if(d.sval){stSet(d.sval,t.value);return renderStash()}
